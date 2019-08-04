@@ -28,5 +28,21 @@
 
 # Executables
 *.exe
-*.out
 *.app
+
+## vscode文件夹
+.vscode/
+
+## 题目文件、图片等
+*.pdf
+*.doc
+*.docx
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.tiff
+*.icon
+
+## 从NKOJ上下载的数据压缩包
+*/TestData_P*.zip
