@@ -71,9 +71,45 @@ void all_string() {
     int len = a.length();
     int len_ = a.size();
 
+    int a[101];
+    lower_bound(a + 1, a + 101, 777);
+
 
 }
 
+int power_mod(int a, int n, int p) {
+    int ans = 1;
+    for (int i = 1; i <= n; i ++) {
+        ans = ans * i % p;
+    }
+    printf("%d\n", ans);
+}
+
+int power_mod(int a, int n, int p) {
+    if (n == 0) return 1;
+    if (n == 1) return a % p;
+    int ans = power_mod(a * a % p, n / 2, p);
+    if (n % 2) ans = ans * a % p;
+    return ans;
+}
+
+int power_mod(int a, int n, int p) {
+    int ans = 1;
+    a %= p;
+    while (n) {
+        if (n % 2) ans = ans * a % p;
+        a = a * a % p;
+        n /= 2;
+    }
+    return ans;
+}
+
+int power_mod(int a, int n, int p) {
+    int ans = 1;
+    for (a %= p; n; a = a * a % p, n >>= 1) 
+        ans = n & 1 ? ans * a % p : ans;
+    return ans;
+}
 
 
 int main() {
