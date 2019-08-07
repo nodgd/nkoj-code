@@ -46,3 +46,13 @@
 
 ## 从NKOJ上下载的数据压缩包
 */TestData_P*.zip
+
+## 个别题目拿java写或者写了python的辅助程序
+*.class
+*.jar
+*.war
+*.ear
+*.py[cod]
+*.egg
+*.egg-info
+*/__pycache__/*
