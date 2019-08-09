@@ -7,7 +7,6 @@ const int MAX_N = 100000 + 5;
 
 int N;
 int a[MAX_N];
-int b[MAX_N];
 
 int main() {
     scanf("%d", &N);

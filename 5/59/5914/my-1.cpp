@@ -19,6 +19,7 @@ bool check(long long x) {
     if (n <= P) {
         return true;
     }
+    //sort(d + 1, d + 1 + n);
     nth_element(d + 1, d + 1 + n - P, d + 1 + n);
     int q = Q;
     for (int i = 1; i <= n - P && q >= 0; i ++) {
