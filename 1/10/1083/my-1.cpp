@@ -1,61 +1,19 @@
 #include <cstdio>
+#include <algorithm>
 #include <string>
 #include <vector>
-#include <set>
-#include <algorithm>
+#include <queue>
+#include <map>
 
 using namespace std;
 
 const int MAX_N = 200 + 5;
-const int P = 100000007;
 
 int n, N;
-int hf[MAX_N][MAX_N][3];
-
-struct Node {
-    int key;
-    int s_h;
-    string s;
-    int pos;
-    Node* next;
-
-    Node() {
-        key = 0;
-        s_h = 0;
-        s = "";
-        pos = 0;
-        next = NULL;
-    }
-};
-
-struct NodePtr {
-    Node* p;
-    NodePtr(Node* p_) : p(p_) {
-    }
-};
-
-bool operator < (const NodePtr &a, const NodePtr &b) {
-    if (a.p->key != b.p->key) {
-        return a.p->key < b.p->key;
-    } else if (a.p->s_h != b.p->s_h) {
-        return a.p->s_h < b.p->s_h;
-    } else {
-        return a.p->s < b.p->s;
-    }
-}
-
-bool cmp_eq(const Node* const a, const Node* const b) {
-    if (a == NULL || b == NULL)  {
-        return a == b;
-    } else if (a->s_h != b->s_h) {
-        return false;
-    } else {
-        return a->s == b->s;
-    }
-}
+int coding_f[MAX_N][MAX_N][3];
 
 void init_hash() {
-    hf[0][0][0] = 1;
+    coding_f[0][0][0] = 1;
     for (int i = 1; i <= N; i ++) {
         for (int j = 0; j <= n && j <= i; j ++) {
             for (int k = 0; k <= 2; k ++) {
@@ -63,99 +21,118 @@ void init_hash() {
                     continue;
                 }
                 int t = 0;
-                t += j >= 1 ? hf[i - 1][j - 1][k] : 0;
-                t += k >= 1 ? hf[i - 1][j][k - 1] : 0;
-                t += i - j - k >= 1 ? hf[i - 1][j][k] : 0;
-                hf[i][j][k] = t;
+                t += j >= 1 ? coding_f[i - 1][j - 1][k] : 0;
+                t += k >= 1 ? coding_f[i - 1][j][k - 1] : 0;
+                t += i - j - k >= 1 ? coding_f[i - 1][j][k] : 0;
+                coding_f[i][j][k] = t;
             }
         }
     }
 }
 
-int get_hash(const string &s) {
+int coding(const string &s) {
     int c0 = 2, c1 = n, res = 0;
     for (int i = 0; i < N; i ++) {
         if (s[i] == '_') {
             c0 --;
         } else if (s[i] == 'O') {
-            res += c0 > 0 ? hf[N - i - 1][c1][c0 - 1] : 0;
+            res += c0 > 0 ? coding_f[N - i - 1][c1][c0 - 1] : 0;
             c1 --;
         } else {
-            res += c0 > 0 ? hf[N - i - 1][c1][c0 - 1] : 0;
-            res += c1 > 0 ? hf[N - i - 1][c1 - 1][c0] : 0;
+            res += c0 > 0 ? coding_f[N - i - 1][c1][c0 - 1] : 0;
+            res += c1 > 0 ? coding_f[N - i - 1][c1 - 1][c0] : 0;
         }
     }
     return res;
 }
 
-int get_key(const string &a, const string &b) {
-    int res = 0;
-    for (int i = 0; i < a.length(); i ++) {
-        res += a[i] != b[i];
+string decoding(int k) {
+    string s(N, '*');
+    int c0 = 2, c1 = n;
+    for (int i = 0; i < N; i ++) {
+        if (c0 >= 1) {
+            if (k < coding_f[N - i - 1][c1][c0 - 1]) {
+                s[i] = '_';
+                c0 --;
+                continue;
+            } else {
+                k -= coding_f[N - i - 1][c1][c0 - 1];
+            }
+        }
+        if (c1 >= 1) {
+            if (k < coding_f[N - i - 1][c1 - 1][c0]) {
+                s[i] = 'O';
+                c1 --;
+                continue;
+            } else {
+                k -= coding_f[N - i - 1][c1 - 1][c0];
+            }
+        }
     }
-    return res;
+    return s;
+}
+
+int get_priority(const string &s, const string &sample) {
+    int res = 0;
+    for (int i = 0; i < N; i ++) {
+        res += s[i] != sample[i];
+    }
+    // return (res - 1) >> 1;
+    return (res + 3) >> 2;
 }
 
 void bfs(const string &st, const string &en) {
-    int st_h = get_hash(st);
-    int en_h = get_hash(en);
-        
-    Node* p = new Node();
-    p->key = get_key(st, en);
-    p->s_h = get_hash(en);
-    p->s = en;
-    p->pos = 0;
-    p->next = NULL;
+    queue<int> que;
+    static pair<int,int> dis[2 << 20];
+    bool ans_flag = false;
+    int st_code = coding(st);
 
-    set<NodePtr> que;
-    que.insert(NodePtr(p));
-    Node* ans = NULL;
+    if (1) {
+        int en_code = coding(en);
+        int en_prio = get_priority(en, st) + 1;
+        que.push(en_code);
+        dis[en_code] = make_pair(1, -1);
+    }
 
     while (!que.empty()) {
-        Node* p = que.begin()->p;
-        que.erase(que.begin());
-
-        printf("q.begin(): p->s = %s p->key=%d p->pos=%d    que.size=%u\n", p->s.c_str(), p->key, p->pos, que.size());
+        int p_code = que.front();
+        que.pop();
+        string p = decoding(p_code);
+        int p_pos = p.find('_');
+        int p_dis = dis[p_code].first;
 
         for (int i = 0; i < N - 1; i ++) {
-            if (i == p->pos) {
-                printf("    i = %d, continue\n", i);
+            if (i - p_pos >= -2 && i - p_pos <= 2) {
                 continue;
             }
-            Node* q = new Node();
-            q->s = p->s;
-            swap(q->s[i], q->s[p->pos]);
-            swap(q->s[i + 1], q->s[p->pos + 1]);
-            q->key = get_key(st, q->s);
-            if (q->key == 0) {
-                ans = q;
+            string q = p;
+            swap(q[i], q[p_pos]);
+            swap(q[i + 1], q[p_pos + 1]);
+
+            int q_code = coding(q);
+            int q_dis = p_dis + 1;
+            if (q_code == st_code) {
+                dis[q_code] = make_pair(q_dis, p_code);
+                ans_flag = true;
                 break;
             }
-            q->s_h = get_hash(q->s);
-            q->pos = i;
-            q->next = p;
-
-            if (q && p->next)
-                printf("    q->s=%s, p->s = %s, p->next->s=%s\n", q->s.c_str(), p->s.c_str(), p->next->s.c_str());
-
-            if (!cmp_eq(q, p->next)) {
-                que.insert(NodePtr(q));
-            } else {
-                delete q;
+            if (dis[q_code].first == 0) {
+                dis[q_code] = make_pair(q_dis, p_code);
+                int q_prio = get_priority(q, st) + q_dis;
+                que.push(q_code);
             }
         }
-        getchar();
-        if (ans) {
+        if (ans_flag) {
             break;
         }
     }
-    for (Node* p = ans; p; p = p->next) {
-        printf("%s\n", p->s.c_str());
-    }
-    delete ans;
-    while (!que.empty()) {
-        delete que.begin()->p;
-        que.erase(que.begin());
+    if (ans_flag) {
+        for (int p = st_code, step = 0; p >= 0; p = dis[p].second, step ++) {
+            string p_str = decoding(p);
+            printf("step %d:%s\n", step, p_str.c_str());
+        }
+    } else {
+        printf("error: ans_flag == false\n");
     }
 }
 
@@ -169,11 +146,7 @@ int main() {
         en[2 + i * 2] = 'O';
         en[3 + i * 2] = '*';
     }
-    printf("st = %s\n", st.c_str());
-    printf("en = %s\n", en.c_str());
     init_hash();
-    printf("%d\n", get_hash("__OOOOOOOO********"));
-    printf("%d\n", get_hash("********OOOOOOOO__"));
     bfs(st, en);
     return 0;
 }

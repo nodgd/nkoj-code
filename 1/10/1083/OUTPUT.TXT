@@ -1,0 +1,10 @@
+step 0:OOOOOOOO********__
+step 1:OOOOOOOO***__*****
+step 2:OOOO__OO***OO*****
+step 3:OOOO**OO***OO**__*
+step 4:__OO**OO***OO**OO*
+step 5:*OOO**OO***OO*__O*
+step 6:*OOO**O__**OO*O*O*
+step 7:*OOO**O*O*__O*O*O*
+step 8:*OO__*O*O*O*O*O*O*
+step 9:__O*O*O*O*O*O*O*O*
