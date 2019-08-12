@@ -11,6 +11,9 @@ int a[MAX_N], b[MAX_N], c[MAX_N], d[MAX_N];
 bool check(long long x) {
     int n = 0;
     for (int i = 1; i <= N; i ++) {
+        if (1ll * ((a[i] - 1) / c[i] + 1) * b[i] <= x) {
+            continue;
+        }
         long long t = a[i] - x / b[i] * c[i];
         if (t > 0) {
             d[++ n] = t;
@@ -19,7 +22,6 @@ bool check(long long x) {
     if (n <= P) {
         return true;
     }
-    //sort(d + 1, d + 1 + n);
     nth_element(d + 1, d + 1 + n - P, d + 1 + n);
     int q = Q;
     for (int i = 1; i <= n - P && q >= 0; i ++) {
