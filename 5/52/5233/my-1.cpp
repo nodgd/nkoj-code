@@ -94,3 +94,7 @@ int main() {
     
     return 0;
 }
+
+bool cmp(pair<int, int> &x, pair<int, int> &y) {
+    return (x.first >= x.second) != (y.first >= y.second) ? (x.first >= x.second) < (y.first >= y.second) : x.first < x.second ? x.first < y.first : x.second > y.second;
+}
