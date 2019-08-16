@@ -1,4 +1,5 @@
 #include <iostream>
+#include <queue>
 using namespace std;
 
 //递归·用数组
@@ -9,10 +10,10 @@ long long fac___(int n) {
 
 
 //非递归·用数组
-int fib[50];
+int _fib[50];
 //写个函数先预处理一遍
 int fib_(int n) {
-    return fib[n];
+    return _fib[n];
 }
 
 
@@ -39,8 +40,8 @@ int fib___(int n) {
 
 
 //死递归
-long long fac(int n) {
-    return n * fac(n - 1);
+long long fac_(int n) {
+    return n * fac_(n - 1);
 }
 //正确的写法
 long long fac(int n) {
@@ -50,7 +51,7 @@ long long fac(int n) {
 int gcd(int x, int y) {
     return y ? gcd(y, x % y) : x;
 }
-int gcd(int x, int y) {
+int gcd_(int x, int y) {
     while (y) {
         int temp = x % y;
         x = y;
@@ -72,14 +73,48 @@ int decom(int n, int m) {
     else return decom(n - m, m) + decom(n, m - 1);
 }
 
+
+
+
+
+struct Person {
+    int age;
+    double height;
+    bool sex;
+    string name;
+};
+
+struct Point2d {
+    double x, y;
+    Point2d(double x_ = 0, double y_ = 0) {
+        x = x_;
+        y = y_;
+        cout << "Point2d(" << x << "," << y << ")" << endl;
+    }
+};
+
+ostream& operator << (ostream& out, Point2d a) {
+    out << a.x << " " << a.y << endl;
+    return out;
+}
+
 int main() {
-    int n;
-    cin >> n;
-    cout << fib(n) << endl;
-    cout << fib_(n) << endl;
-    cout << fib__(n) << endl;
-    cout << fib___(n) << endl;
+    Point2d B(1);
+    cout << B << endl;
+
+
+    Person me, nodgd;
+    nodgd.age = 3;
+    nodgd.height = 2.33;
+    nodgd.name = "nodgd";
+    nodgd.sex = true;
+    me = nodgd;
+    cout << me.name;
+
+    deque<int> q;
+
     return 0;
 }
+
 
 

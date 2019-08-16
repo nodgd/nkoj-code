@@ -30,27 +30,46 @@ int main() {
         typedef __uint128_t u128;
     #endif
 
-    static char read_buf[1 << 20];
-    char* read_ptr = read_buf;
-    char* read_end = read_buf;
+    static char _R_read_buf[1 << 20];
+    char* _R_read_ptr = _R_read_buf;
+    char* _R_read_end = _R_read_buf;
+    bool _R_read_eof = false;
     auto read_char = [&] () {
-        while (read_ptr == read_end) {
-            read_end = read_buf + fread(read_buf, 1, 1 << 20, stdin);
-            read_ptr = read_buf;
+        if (_R_read_eof) {
+            return '\0';
         }
-        return *read_ptr ++;
+        if (_R_read_ptr == _R_read_end) {
+            _R_read_end = _R_read_buf + fread(_R_read_buf, 1, 1 << 20, stdin);
+            _R_read_ptr = _R_read_buf;
+        }
+        if (_R_read_end == _R_read_buf) {
+            _R_read_eof = true;
+            return '\0';
+        }
+        return *_R_read_ptr ++;
+    };
+    auto read_eof = [&] () {
+        char ch = read_char();
+        while (!_R_read_end && ch <= ' ') {
+            ch = read_char();
+        }
+        _R_read_ptr -= !_R_read_eof;
+        return _R_read_eof;
     };
     auto read_visible_char = [&] () {
         char ch = read_char();
-        while (ch <= ' ') {
+        while (!_R_read_eof && ch <= ' ') {
             ch = read_char();
         }
         return ch;
     };
     auto read_string = [&] (char* s) {
         char ch = read_char();
-        while (ch <= ' ') {
+        while (!_R_read_eof && ch <= ' ') {
             ch = read_char();
+        }
+        if (_R_read_eof) {
+            return;
         }
         while (ch > ' ') {
             *s++ = ch;
@@ -62,8 +81,11 @@ int main() {
         int x = 0;
         bool flag = false;
         char ch = read_char();
-        while (ch != '-' && (ch < '0' || ch > '9')) {
+        while (!_R_read_eof && ch != '-' && (ch < '0' || ch > '9')) {
             ch = read_char();
+        }
+        if (_R_read_eof) {
+            return 0;
         }
         if (ch == '-') {
             flag = true;
@@ -78,8 +100,11 @@ int main() {
         i64 x = 0;
         bool flag = false;
         char ch = read_char();
-        while (ch != '-' && (ch < '0' || ch > '9')) {
+        while (!_R_read_eof && ch != '-' && (ch < '0' || ch > '9')) {
             ch = read_char();
+        }
+        if (_R_read_eof) {
+            return 0ll;
         }
         if (ch == '-') {
             flag = true;
@@ -91,9 +116,56 @@ int main() {
         return flag ? -x : x;
     };
 
-
-
-
-
+    const int MAX_N = 100 + 5;
+    const int MAX_M = 1000 + 5;
+    const int INF32 = 699999999;
+    int N, M;
+    static int dis[MAX_N][MAX_N];
+    static int dis0[MAX_N][MAX_N];
+    while (!read_eof()) {
+        N = read_int();
+        M = read_int();
+        for (int i = 1; i <= N; i ++) {
+            for (int j = 1; j <= N; j ++) {
+                dis[i][j] = INF32;
+            }
+            dis[i][i] = 0;
+        }
+        for (int i = 1; i <= M; i ++) {
+            int x = read_int();
+            int y = read_int();
+            int z = read_int();
+            if (dis[x][y] > z) {
+                dis[x][y] = z;
+                dis[y][x] = z;
+            }
+        }
+        for (int i = 1; i <= N; i ++) {
+            for (int j = 1; j <= N; j ++) {
+                dis0[i][j] = dis[i][j];
+            }
+        }
+        int ans = INF32;
+        for (int k = 1; k <= N; k ++) {
+            for (int i = 1; i < k; i ++) {
+                for (int j = 1; j < k; j ++) {
+                    int t = dis[i][j] + dis0[j][k] + dis0[k][i];
+                    ans = i != j && ans > t ? t : ans;
+                }
+            }
+            for (int i = 1; i <= N; i ++) {
+                for (int j = 1; j <= N; j ++) {
+                    if (dis[i][j] > dis[i][k] + dis[k][j]) {
+                        dis[i][j] = dis[i][k] + dis[k][j];
+                    }
+                }
+            }
+        }
+        if (ans < INF32) {
+            printf("%d\n", ans);
+        } else {
+            printf("No solution.\n");
+        }
+    }
     return 0;
 }
