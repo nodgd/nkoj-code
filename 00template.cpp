@@ -1,22 +1,8 @@
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <cmath>
-#include <ctime>
-#include <algorithm>
-#include <iostream>
-#include <string>
-#include <tuple>
-#include <vector>
-#include <stack>
-#include <queue>
-#include <set>
-#include <map>
-#include <functional>
-
-using namespace std;
+#include <bits/stdc++.h>
 
 int main() {
+    using namespace std;
+
     typedef char i8;
     typedef unsigned char u8;
     typedef short i16;
