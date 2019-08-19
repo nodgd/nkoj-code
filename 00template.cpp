@@ -2,7 +2,7 @@
 
 int main() {
     using namespace std;
-    
+
     typedef char i8;
     typedef unsigned char u8;
     typedef short i16;
