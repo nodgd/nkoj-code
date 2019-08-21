@@ -49,15 +49,15 @@ int main() {
         }
         return ch;
     };
-    auto read_string = [&] (char* s) {
+    auto read_string = [&] (char* s, bool accept_space = false) {
         char ch = read_char();
-        while (!_R_read_eof && ch <= ' ') {
+        while (!_R_read_eof && (ch < ' ' || (ch == ' '  && !accept_space))) {
             ch = read_char();
         }
         if (_R_read_eof) {
             return;
         }
-        while (ch > ' ') {
+        while (ch > ' ' || (accept_space && ch == ' ')) {
             *s++ = ch;
             ch = read_char();
         }
