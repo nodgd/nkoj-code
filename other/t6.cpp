@@ -1,0 +1,345 @@
+#include <bits/stdc++.h>
+
+using namespace std;
+
+namespace A1 {
+    //数字金字塔
+    const int MAX_N = 1000 + 5;
+    int n, a[MAX_N][MAX_N], f[MAX_N][MAX_N];
+    
+    int main() {
+        scanf("%d", &n);
+        for (int i = 1; i <= n; i ++) {
+            for (int j = 1; j <= i; j ++) {
+                scanf("%d", &a[i][j]);
+            }
+        }
+        f[1][1] = a[1][1];
+        for (int i = 2; i <= n; i ++) {
+            f[i][1] = f[i - 1][1] + a[i][1];
+            f[i][i] = f[i - 1][i - 1] + a[i][i];
+            for (int j = 1; j <= i; j ++) {
+                f[i][j] = max(f[i - 1][j - 1], f[i - 1][j]) + a[i][j];
+            }
+        }
+        int ans = -999999999;
+        for (int j = 1; j <= n; j ++) {
+            ans = max(ans, f[n][j]);
+        }
+        printf("%d\n", ans);
+        return 0;
+    }
+}
+
+namespace A2 {
+    const int MAX_N = 1000 + 5;
+    int n, a[MAX_N][MAX_N], f[MAX_N][MAX_N];
+
+    int main() {
+        scanf("%d", &n);
+        for (int i = 1; i <= n; i ++) {
+            for (int j = 1; j <= i; j ++) {
+                scanf("%d", &a[i][j]);
+            }
+        }
+        for (int j = 1; j <= n; j ++) {
+            f[n][j] = a[n][j];
+        }
+        for (int i = n - 1; i >= 1; i --) {
+            for (int j = 1; j <= i; j ++) {
+                f[i][j] = max(f[i + 1][j], f[i + 1][j + 1]) + a[i][j];
+            }
+        }
+        printf("%d\n", f[1][1]);
+        return 0;
+    }
+}
+
+namespace A3 {
+    const int MAX_N = 1000 + 5;
+    int n, a[MAX_N], f[MAX_N];
+
+    int main() {
+        scanf("%d%d", &n, &f[1]);
+        for (int i = 2; i <= n; i ++) {
+            for (int j = 1; j <= i; j ++) {
+                scanf("%d", &a[j]);
+            }
+            f[i] = f[i - 1] + a[i];
+            for (int j = i - 1; j >= 2; j --) {
+                f[j] = max(f[j - 1], f[j]) + a[j];
+            }
+            f[1] = f[1] + a[1];
+        }
+        int ans = -999999999;
+        for (int j = 1; j <= n; j ++) {
+            ans = max(ans, f[j]);
+        }
+        printf("%d\n", ans);
+        return 0;
+    }
+}
+
+namespace B1 {
+    //最大连续和
+    const int MAX_N = 100000 + 5;
+    int n, a[MAX_N], s[MAX_N], t[MAX_N];
+
+    int main() {
+        scanf("%d", &n);
+        for (int i = 1; i <= n; i ++) {
+            scanf("%d", &a[i]);
+        }
+        s[0] = 0;
+        t[0] = 999999999;
+        for (int i = 1; i <= n; i ++) {
+            s[i] = s[i - 1] + a[i];
+            t[i] = min(t[i - 1], s[i]);
+        }
+        int ans = -999999999;
+        for (int i = 1; i <= n; i ++) {
+            ans = max(ans, s[i] - t[i - 1]);
+        }
+        printf("%d\n", ans);
+        return 0;
+    }
+}
+
+namespace B2 {
+    const int MAX_N = 100000 + 5;
+    int n, a[MAX_N], f[MAX_N];
+
+    int main() {
+        scanf("%d", &n);
+        for (int i = 1; i <= n; i ++) {
+            scanf("%d", &a[i]);
+        }
+        f[1] = a[1];
+        int ans = a[1];
+        for (int i = 1; i <= n; i ++) {
+            f[i] = max(f[i - 1], 0) + a[i];
+            ans = max(ans, f[i]);
+        }
+        printf("%d\n", ans);
+        return 0;
+    }
+}
+
+namespace B3 {
+    const int MAX_N = 100000 + 5;
+    int n, a, f;
+
+    int main() {
+        scanf("%d", &n);
+        scanf("%d", f);
+        int ans = f;
+        for (int i = 2; i <= n; i ++) {
+            scanf("%d", &a);
+            f = max(f, 0) + a;
+            ans = max(ans, f);
+        }
+        printf("%d\n", ans);
+        return 0;
+    }
+}
+
+namespace C1 {
+    //最长公共子串
+    const int MAX_N = 500 + 5;
+    int n, m, a[MAX_N], b[MAX_N];
+    int f[MAX_N][MAX_N];
+    
+    int main() {
+        scanf("%d%d", &n, &m);
+        for (int i = 1; i <= n; i ++) {
+            scanf("%d", &a[i]);
+        }
+        for (int j = 1; j <= m; j ++) {
+            scanf("%d", &b[j]);
+        }
+        int ans = 0;
+        for (int i = 1; i <= n; i ++) {
+            for (int j = 1; j <= m; j ++) {
+                f[i][j] = a[i] == b[j] ? f[i - 1][j - 1] + 1 : 0;
+                ans = ans < f[i][j] ? f[i][j] : ans;
+            }
+        }
+        printf("%d\n", ans);
+        return 0;
+    }
+}
+
+namespace C2 {
+    const int MAX_N = 500 + 5;
+    int n, m, a[MAX_N], b[MAX_N];
+    int f[MAX_N];
+    
+    int main() {
+        scanf("%d%d", &n, &m);
+        for (int i = 1; i <= n; i ++) {
+            scanf("%d", &a[i]);
+        }
+        for (int j = 1; j <= m; j ++) {
+            scanf("%d", &b[j]);
+        }
+        int ans = 0;
+        for (int i = 1; i <= n; i ++) {
+            for (int j = m; j >= 1; j --) {
+                f[j] = a[i] == b[j] ? f[j - 1] + 1 : 0;
+                ans = ans < f[j] ? f[j] : ans;
+            }
+        }
+        printf("%d\n", ans);
+        return 0;
+    }
+}
+
+namespace D1 {
+    //最长公共子序列
+    const int MAX_N = 500 + 5;
+    int n, m, a[MAX_N], b[MAX_N];
+    int f[MAX_N][MAX_N];
+    
+    int main() {
+        scanf("%d%d", &n, &m);
+        for (int i = 1; i <= n; i ++) {
+            scanf("%d", &a[i]);
+        }
+        for (int j = 1; j <= m; j ++) {
+            scanf("%d", &b[j]);
+        }
+        for (int i = 1; i <= n; i ++) {
+            for (int j = 1; j <= m; j ++) {
+                if (a[i] == b[j]) {
+                    f[i][j] = f[i - 1][j - 1] + 1;
+                } else {
+                    f[i][j] = max(f[i - 1][j], f[i][j - 1]);
+                }
+            }
+        }
+        printf("%d\n", f[n][m]);
+        return 0;
+    }
+}
+
+namespace D2 {
+    //最长公共子序列
+    const int MAX_N = 500 + 5;
+    int n, m, a[MAX_N], b[MAX_N];
+    int f[MAX_N];
+    
+    int main() {
+        scanf("%d%d", &n, &m);
+        for (int i = 1; i <= n; i ++) {
+            scanf("%d", &a[i]);
+        }
+        for (int j = 1; j <= m; j ++) {
+            scanf("%d", &b[j]);
+        }
+        for (int i = 1; i <= n; i ++) {
+            for (int j = m; j >= 1; j --) {
+                if (a[i] == b[j]) {
+                    f[j] = f[j - 1] + 1;
+                }
+            }
+            for (int j = 1; j <= m; j ++) {
+                if (a[i] != b[j]) {
+                    f[j] = max(f[j], f[j - 1]);
+                }
+            }
+        }
+        printf("%d\n", f[m]);
+        return 0;
+    }
+}
+
+namespace E1 {
+    const int MAX_N = 500 + 5;
+    int n, m, a[MAX_N], b[MAX_N];
+    int f[MAX_N][MAX_N], mf[MAX_N][MAX_N];
+
+    int main() {
+        scanf("%d", &n);
+        for (int i = 1; i <= n; i ++) {
+            scanf("%d", &a[i]);
+        }
+        scanf("%d", &m);
+        for (int j = 1; j <= m; j ++) {
+            scanf("%d", &b[j]);
+        }
+        int ans = -999999999;
+        for (int i = 1; i <= n; i ++) {
+            for (int j = 1; j <= m; j ++) {
+                f[i][j] = f[i][j - 1];
+                if (a[i] == b[j] && f[i][j] < mf[i - 1][j] + 1) {
+                    f[i][j] = mf[i - 1][j] + 1;
+                }
+                mf[i][j] = mf[i - 1][j];
+                if (a[i] < b[j] && mf[i][j] < f[i][j]) {
+                    mf[i][j] = f[i][j];
+                }
+                ans = max(ans, f[i][j]);
+            }
+        }
+        printf("%d\n", ans);
+        return 0;
+    }
+}
+
+namespace E2 {
+    const int MAX_N = 500 + 5;
+    int n, m, a[MAX_N], b[MAX_N];
+    int f[MAX_N], mf;
+
+    int main() {
+        scanf("%d", &n);
+        for (int i = 1; i <= n; i ++) {
+            scanf("%d", &a[i]);
+        }
+        scanf("%d", &m);
+        for (int j = 1; j <= m; j ++) {
+            scanf("%d", &b[j]);
+        }
+        int ans = -999999999;
+        for (int j = 1; j <= m; j ++) {
+            mf = 0;
+            for (int i = 1; i <= n; i ++) {
+                if (a[i] == b[j]) {
+                    f[i] = mf + 1;
+                }
+                if (a[i] < b[j] && mf < f[i]) {
+                    mf = f[i];
+                }
+                ans = max(ans, f[i]);
+            }
+        }
+        printf("%d\n", ans);
+        return 0;
+    }
+}
+
+namespace F1 {
+    const int MAX_N = 100000 + 5;
+    int n, a[MAX_N], f[MAX_N], g[MAX_N];
+
+    int main() {
+        scanf("%d", &n);
+        for (int i = 1; i <= n; i ++) {
+            scanf("%d", &a[i]);
+        }
+        int m = 0;
+        g[0] = -999999999;
+        for (int i = 1; i <= n; i ++) {
+            int x = lower_bound(g, g + m + 1, a[i]) - g;
+            //f[i] = x;
+            m = m < x ? x : m;
+            g[x] = a[i];
+        }
+        printf("%d\n", m);
+        return 0;
+    }
+}
+
+int main() {
+    E2::main();
+}
