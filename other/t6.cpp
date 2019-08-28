@@ -254,6 +254,7 @@ namespace D2 {
 }
 
 namespace E1 {
+    //最长上升公共子序列
     const int MAX_N = 500 + 5;
     int n, m, a[MAX_N], b[MAX_N];
     int f[MAX_N][MAX_N], mf[MAX_N][MAX_N];
@@ -271,11 +272,11 @@ namespace E1 {
         for (int i = 1; i <= n; i ++) {
             for (int j = 1; j <= m; j ++) {
                 f[i][j] = f[i][j - 1];
-                if (a[i] == b[j] && f[i][j] < mf[i - 1][j] + 1) {
-                    f[i][j] = mf[i - 1][j] + 1;
+                if (a[i] == b[j] && f[i][j] < mf[i - 1][j - 1] + 1) {
+                    f[i][j] = mf[i - 1][j - 1] + 1;
                 }
                 mf[i][j] = mf[i - 1][j];
-                if (a[i] < b[j] && mf[i][j] < f[i][j]) {
+                if (a[i] < b[j + 1] && mf[i][j] < f[i][j]) {
                     mf[i][j] = f[i][j];
                 }
                 ans = max(ans, f[i][j]);
@@ -319,6 +320,7 @@ namespace E2 {
 }
 
 namespace F1 {
+    //nlogn最长上升子序列
     const int MAX_N = 100000 + 5;
     int n, a[MAX_N], f[MAX_N], g[MAX_N];
 
@@ -340,6 +342,35 @@ namespace F1 {
     }
 }
 
+namespace G1 {
+    //合并石子
+    const int MAX_N = 100 + 5;
+    int n, a[MAX_N], s[MAX_N];
+    int f[MAX_N][MAX_N];
+    int main() {
+        scanf("%d", &n);
+        s[0] = 0;
+        for (int i = 1; i <= n; i ++) {
+            scanf("%d", &a[i]);
+            s[i] = s[i - 1] + a[i];
+            f[i][1] = 0;
+        }
+        for (int j = 2; j <= n; j ++) {
+            for (int i = 1; i + j - 1 <= n; i ++) {
+                int t = 999999999;
+                for (int k = 1; k <= j - 1; k ++) {
+                    if (t > f[i][k] + f[i + k][j - k]) {
+                        t = f[i][k] + f[i + k][j - k];
+                    }
+                }
+                f[i][j] = s[i + j - 1] - s[i - 1] + t;
+            }
+        }
+        printf("%d\n", f[1][n]);
+        return 0;
+    }
+}
+
 int main() {
-    E2::main();
+    G1::main();
 }
