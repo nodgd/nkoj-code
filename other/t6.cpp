@@ -371,6 +371,123 @@ namespace G1 {
     }
 }
 
+namespace H1 {
+    //背包1
+    int N, T, v;
+    bool f[5000 + 5];
+    int main() {
+        scanf("%d%d", &T, &N);
+        f[0] = true;
+        for (int i = 1; i <= N; i ++) {
+            scanf("%d", &v);
+            for (int j = T; j >= 1; j --) {
+                f[j] = f[j] || f[j - v];
+            }
+        }
+        for (int j = T; j >= 0; j --) {
+            if (f[j]) {
+                printf("%d\n", T - j);
+                break;
+            }
+        }
+        return 0;
+    }
+}
+
+namespace H3 {
+    //背包3
+    int N, T, v[1000 + 5], w[1000 + 5], f[5000 + 5];
+    int main() {
+        scanf("%d%d", &T, &N);
+        for (int i = 1; i <= N; i ++) {
+            scanf("%d", &v[i]);
+        }
+        for (int i = 1; i <= N; i ++) {
+            scanf("%d", &w[i]);
+        }
+        //初值f[0..T] = 0
+        for (int i = 1; i <= N; i ++) {
+            for (int j = T; j >= v[i]; j --) {
+                f[j] = max(f[j], f[j - v[i]] + w[i]);
+            }
+        }
+        printf("%d\n", f[T]);
+        return 0;
+    }
+}
+
+namespace H5 {
+    //背包5
+    const int MAX_N = 200 + 5;
+    const int MAX_T = 500 + 5;
+    int N, T1, T2;
+    int v[MAX_N], w[MAX_N];
+    int f[MAX_T][MAX_T];
+    int main() {
+        scanf("%d%d%d", &N, &T1, &T2);
+        for (int i = 1; i <= N; i ++) {
+            scanf("%d%d", &v[i], &w[i]);
+        }
+        //初值f[0..T1][0..T2] = 0
+        for (int i = 1; i <= N; i ++) {
+            for (int j1 = T1; j1 >= 0; j1 --) {
+                for (int j2 = T2; j2 >= 0; j2 --) {
+                    if (j1 >= v[i] && f[j1][j2] < f[j1 - v[i]][j2] + w[i]) {
+                        f[j1][j2] = f[j1 - v[i]][j2] + w[i];
+                    }
+                    if (j2 >= v[i] && f[j1][j2] < f[j1][j2 - v[i]] + w[i]) {
+                        f[j1][j2] = f[j1][j2 - v[i]] + w[i];
+                    }
+                }
+            }
+        }
+        printf("%d\n", f[T1][T2]);
+        return 0;
+    }
+}
+
+namespace H6 {
+    //背包6
+    const int MAX_N = 200 + 5;
+    const int MAX_T = 5000 + 5;
+    const int MAX_K = 50 + 5;
+    int N, K, T;
+    int v[MAX_N], w[MAX_N];
+    int f[MAX_T][MAX_K], fa[MAX_K], fb[MAX_K];
+    int main() {
+        scanf("%d%d%d", &K, &T, &N);
+        for (int i = 1; i <= N; i ++) {
+            scanf("%d%d", &v[i], &w[i]);
+        }
+        for (int j = 0; j <= T; j ++) {
+            for (int k = 1; k <= K; k ++) {
+                f[j][k] = -999999999;
+            }
+        }
+        f[0][1] = 0;
+        for (int i = 1; i <= N; i ++) {
+            for (int j = T; j >= v[i]; j --) {
+                //f[j][1..K] = 归并 f[j][1..K] 和 f[j-v[i]][1..K] + w[i]
+                for (int k = 1; k <= K; k ++) {
+                    fa[k] = f[j][k];
+                    fb[k] = f[j - v[i]][k] + w[i];
+                }
+                for (int k = 1, ka = 1, kb = 1; k <= K; ) {
+                    if (fa[ka] >= fb[kb]) {
+                        f[j][k ++] = fa[ka ++];
+                    } else {
+                        f[j][k ++] = fb[kb ++];
+                    }
+                }
+            }
+        }
+        for (int k = 1; k <= K; k ++) {
+            printf("%d\n", f[T][k]);
+        }
+        return 0;
+    }
+}
+
 int main() {
-    G1::main();
+    H6::main();
 }
