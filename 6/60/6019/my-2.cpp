@@ -104,32 +104,50 @@ int main() {
 
     const int MAX_N = 456789 + 5;
     const int MAX_V = 1 << 20;
-    int N;
+    int N, K = 0;
     static int a[MAX_N], ans[MAX_N];
     static char f[MAX_V];
     N = read_int();
     for (int i = 1; i <= N; i ++) {
         a[i] = read_int();
         a[i] ^= a[i - 1];
+        for (; 1 << K <= a[i]; K ++);
     }
-    for (int i = 1; i <= N; i ++) {
-        int ai = a[i];
-        int x = 0;
-        for (int j = 19; j >= 0; j --) {
-            if (!(ai >> j & 1) && f[x | 1 << j]) {
-                x |= 1 << j;
+    auto modify = [&] (int x) {
+        queue<int> q;
+        q.push(x | 0 << K);
+        f[x] = 1;
+        while (!q.empty()) {
+            x = q.front();
+            q.pop();
+            int j = x >> K;
+            x &= (1 << K) - 1;
+            for (; j < K; j ++) {
+                if (x >> j & 1) {
+                    int y = x ^ 1 << j;
+                    if (!f[y]) {
+                        f[y] = 1;
+                        q.push(y | ((j + 1) << K));
+                    }
+                }
             }
         }
-        ans[i] = x + ai;
-        for (x = ai; x;) {
-            if (f[x]) {
-                x = 
+    };
+    modify(a[0]);
+    for (int i = 1; i <= N; i ++) {
+        modify(a[i]);
+        ans[i] = [&] (int ai) {
+            int x = 0;
+            for (int j = K - 1; j >= 0; j --) {
+                if (!(ai >> j & 1) && f[x | 1 << j]) {
+                    x |= 1 << j;
+                }
             }
-            f[x] = 1;
-        }
+            return x * 2 + ai;
+        } (a[i]);
     }
     for (int i = 1; i <= N; i ++) {
-        printf("%d%c", ans[i], i < N ? ' ' : '\n');
+        printf("%d\n", ans[i]);
     }
     return 0;
 }
