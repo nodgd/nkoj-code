@@ -15,6 +15,8 @@ int main() {
         typedef __int128_t i128;
         typedef __uint128_t u128;
     #endif
+    typedef float f32;
+    typedef double f64;
 
     static char _R_read_buf[1 << 20];
     char* _R_read_ptr = _R_read_buf;
