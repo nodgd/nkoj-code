@@ -165,8 +165,11 @@ int main() {
             }
         }
     }
-    printf("flag1\n");
+    // printf("flag1\n");
     auto bfs_check = [&] (Pii p_block, Pii p_st, Pii p_en) {
+        if (p_st == p_en) {
+            return true;
+        }
         static int vis_flag, vis[MAX_N][MAX_N];
         vis_flag ++;
         m[p_block.first][p_block.second] = 'S';
@@ -211,15 +214,16 @@ int main() {
             }
         }
     }
-    printf("flag2\n");
+    // printf("flag2\n");
     int v_st = ++ V, v_en = ++ V;
-    printf("p_start = (%d, %d)\n", p_start.first, p_start.second);
-    printf("p_block_st = (%d, %d)\n", p_block_st.first, p_block_st.second);
-    printf("p_block_en = (%d, %d)\n", p_block_en.first, p_block_en.second);
+    // printf("p_start = (%d, %d)\n", p_start.first, p_start.second);
+    // printf("p_block_st = (%d, %d)\n", p_block_st.first, p_block_st.second);
+    // printf("p_block_en = (%d, %d)\n", p_block_en.first, p_block_en.second);
     for (int d = 0; d < 4; d ++) {
         auto v = make_pair(p_block_st.first + dx[d], p_block_st.second + dy[d]);
         if (m[v.first][v.second] == 'w') {
             if (bfs_check(p_block_st, p_start, v)) {
+                // printf("v_st d = %d\n", d);
                 add_edge(v_st, vid[p_block_st.first][p_block_st.second][d], 0);
             }
         }
@@ -230,7 +234,7 @@ int main() {
             add_edge(vid[p_block_en.first][p_block_en.second][d], v_en, 0);
         }
     }
-    printf("flag3 V = %d, E = %d\n", V, E);
+    // printf("flag3 V = %d, E = %d\n", V, E);
     auto dijkstra = [&] (int st, int en) {
         static int dis[MAX_V];
         static int h[MAX_V], ph[MAX_V];
@@ -279,7 +283,7 @@ int main() {
         heap_shift_up(ph[st]);
         while (h_n > 1) {
             int u = h[1];
-            printf("u = %d elast[u] = %d\n", u, elast[u]);
+            // printf("u = %d elast[u] = %d\n", u, elast[u]);
             if (u == en) {
                 break;
             }
@@ -292,7 +296,7 @@ int main() {
             for (int j = elast[u]; j; j = e[j].next) {
                 int v = e[j].y;
                 if (dis[v] > dis[u] + e[j].z) {
-                    printf("u = %d, v = %d\n", u, v);
+                    // printf("u = %d, v = %d\n", u, v);
                     dis[v] = dis[u] + e[j].z;
                     heap_shift_up(ph[v]);
                 }
