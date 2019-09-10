@@ -112,6 +112,7 @@ int main() {
     const int INF32 = 999999999;
     static int N, M;
     static char m[MAX_N][MAX_N];
+    Pii pa, pb, pc;
     static int dx[4] = {0, -1, 0, 1}, dy[4] = {1, 0, -1, 0};
     int TV, R;
     static int tvid[MAX_N][MAX_N], ro[MAX_DCC];
@@ -121,7 +122,6 @@ int main() {
     for (int i = 1; i <= N; i ++) {
         read_string(m[i] + 1);
     }
-    Pii pa, pb, pc;
     for (int i = 1; i <= N; i ++) {
         for (int j = 1; j <= M; j ++) {
             if (m[i][j] == 'M') {
@@ -137,7 +137,17 @@ int main() {
         }
     }
     auto create_dcc_tree = [&] () {
-        int V = 0;
+        struct Edge {
+            int y, next;
+            Edge() : y(0), next(0) {}
+        };
+        int V = 0, D = 0;
+        int dfn_total = 0, TE = 0;
+        static int dfn[MAX_DCC], low[MAX_DCC];
+        static Edge e[MAX_DCC_TE];
+        static int elast[MAX_DCC_TV], ro[MAX_DCC];
+        stack<int> s;
+        static int siz[MAX_DCC_TV], son[MAX_DCC_TV];
         for (int i = 1; i <= N; i ++) {
             for (int j = 1; j <= M; j ++) {
                 if (m[i][j] == 'w') {
@@ -145,15 +155,6 @@ int main() {
                 }
             }
         }
-        struct Edge {
-            int y, next;
-            Edge() : y(0), next(0) {}
-        };
-        int D = 0, dfn_total = 0, TE = 0;
-        static int dfn[MAX_DCC], low[MAX_DCC];
-        static Edge e[MAX_DCC_TE];
-        static int elast[MAX_DCC_TV], ro[MAX_DCC];
-        stack<int> s;
         auto add_tree_edge = [&] (int x, int y) {
             e[++ TE].y = y;
             e[TE].next = elast[x];
@@ -162,16 +163,15 @@ int main() {
             e[TE].next = elast[y];
             elast[y] = TE;
         };
-        auto new_dcc = [&] (int z) {
+        auto new_dcc = [&] (int z, int nz) {
             D ++;
             add_tree_edge(z, V + D);
-            while (!s.empty() && s.top() != z) {
-                add_tree_edge(s.top(), V + D);
+            while (!s.empty() && z != nz) {
+                add_tree_edge(z = s.top(), V + D);
                 s.pop();
             }
         };
         function<void(int, int, int)> dfs_tarjan_2d = [&] (int x, int y, int df) {
-            // printf("dfs_tarjan_2d(%d, %d, %d)\n", x, y, df);
             int z = tvid[x][y];
             dfn[z] = ++ dfn_total;
             low[z] = dfn[z];
@@ -187,8 +187,7 @@ int main() {
                         dfs_tarjan_2d(nx, ny, d);
                         low[z] = low[z] > low[nz] ? low[nz] : low[z];
                         if (low[nz] >= dfn[z]) {
-                            // printf("new_dcc: z = %d, nz = %d\n", z, nz);
-                            new_dcc(z);
+                            new_dcc(z, nz);
                         }
                     }
                 }
@@ -199,14 +198,12 @@ int main() {
             for (int j = 1; j <= M; j ++) {
                 if (m[i][j] == 'w' && !dfn[tvid[i][j]]) {
                     dfs_tarjan_2d(i, j, 4);
-                    // printf("s.size() = %u, s.top() = %d\n", s.size(), s.top());
                     ro[++ R] = s.top();
                     s.pop();
                 }
             }
         }
-        // printf("s.size() = %u\n", s.size());
-        static int siz[MAX_DCC_TV], son[MAX_DCC_TV];
+        TV = V + D;
         function<void(int, int)> dfs_tcp1 = [&] (int u, int fa) {
             fath[u] = fa;
             siz[u] = 1;
@@ -233,7 +230,6 @@ int main() {
                 }
             }
         };
-        TV = V + D;
         for (int i = 1; i <= R; i ++) {
             dfs_tcp1(ro[i], 0);
             dfs_tcp2(ro[i], ro[i]);
@@ -250,7 +246,7 @@ int main() {
                         v = fath[anc[v]];
                     }
                 }
-                if (anc[u] == 0 || anc[v] == 0) {
+                if (u == 0 || v == 0) {
                     return 0;
                 }
                 return depth[u] < depth[v] ? u : v;
@@ -282,7 +278,7 @@ int main() {
         for (int x = 1; x <= N; x ++) {
             for (int y = 1; y <= M; y ++) {
                 if (m[x][y] == 'w') {
-                    for (int d = 0; d < 3; d ++) {
+                    for (int d = 0; d < 4; d ++) {
                         if (m[x + dx[d]][y + dy[d]] == 'w') {
                             mvid[x][y][d] = ++ V;
                         }
@@ -301,11 +297,11 @@ int main() {
         for (int x = 1; x <= N; x ++) {
             for (int y = 1; y <= M; y ++) {
                 if (m[x][y] == 'w') {
-                    for (int d0 = 0; d0 < 3; d0 ++) {
+                    for (int d0 = 0; d0 < 4; d0 ++) {
                         int x0 = x + dx[d0];
                         int y0 = y + dy[d0];
                         if (m[x0][y0] == 'w') {
-                            for (int d1 = d0 + 1; d1 < 3; d1 ++) {
+                            for (int d1 = d0 + 1; d1 < 4; d1 ++) {
                                 int x1 = x + dx[d1];
                                 int y1 = y + dy[d1];
                                 if (m[x1][y1] == 'w') {
@@ -317,7 +313,7 @@ int main() {
                             }
                             int x2 = x - dx[d0];
                             int y2 = y - dy[d0];
-                            if (m[x2][y2] == 'w') {
+                            if (m[x0][y0] == 'w' && m[x2][y2] == 'w') {
                                 add_edge(mvid[x][y][d0], mvid[x2][y2][d0], 1);
                             }
                         }
