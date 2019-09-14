@@ -107,7 +107,8 @@ int main() {
     const int MAX_N = 2000000 + 5;
     int N, c1 = 0;
     static char a[MAX_N], b[MAX_N];
-    read_string(a + 1);
+    static int ca[MAX_N], cb[MAX_N];
+    scanf("%s", a + 1);
     N = strlen(a + 1);
     for (int i = 1; i <= N; i ++) {
         c1 += a[i] == '1';
@@ -119,13 +120,21 @@ int main() {
     for (int c = c1; c != 0;) {
         ans0 ++;
         a[c] ^= 1;
+        ca[c] ++;
         c += a[c] == '0' ? -1 : 1;
     }
     for (int c = c1; c != N;) {
         ans1 ++;
         b[c + 1] ^= 1;
+        cb[c + 1] ++;
         c += b[c + 1] == '0' ? -1 : 1;
     }
     printf("%lld %lld\n", ans0, ans1);
+    for (int i = 1; i <= N; i ++) {
+        printf("%d%c", ca[i], i < N ? ' ' : '\n');
+    }
+    for (int i = 1; i <= N; i ++) {
+        printf("%d%c", cb[i], i < N ? ' ' : '\n');
+    }
     return 0;
 }
