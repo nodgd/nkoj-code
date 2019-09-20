@@ -107,15 +107,16 @@ int main() {
     const int MAX_N = 100000 + 5;
     const int MAX_M = 300000 + 5;
     const int MAX_A = 1000000 + 5;
-    const int Bs = 250;
+    const int BS = 800;
+    const int MAX_BN = (MAX_N - 1) / BS + 5;
     static int N, M, Q, Y;
     static int ay[MAX_N], ry[MAX_N];
     static int ey[MAX_M], enext[MAX_M], elast[MAX_N];
     static int qty[MAX_N], qx[MAX_N], qy[MAX_N], qans[MAX_N];
     static int dfn[MAX_N], low[MAX_N], dfi;
     static int fath[MAX_N], son[MAX_N], lid[MAX_N], rid[MAX_N];
-    static int yy[MAX_N], yf[MAX_N], yc[2][MAX_N], yL, yR;
-    static int E, ei[MAX_N];
+    static int yy[MAX_N], yf[MAX_N], yb[2][MAX_BN], yc[2][MAX_N], yL, yR;
+    static int E, ei[MAX_N], ebl[MAX_N], epr[MAX_N];
     N = read_int();
     M = read_int();
     for (int i = 1; i <= N; i ++) {
@@ -190,15 +191,17 @@ int main() {
             qans[i] = qty[i] && ay[u] <= qy[i];
         } else {
             ei[++ E] = i;
+            ebl[i] = (lid[u] - 1) / BS;
+            epr[i] = rid[u];
         }
     }
     sort(ei + 1, ei + 1 + E, [&] (int i, int j) {
-        int bi = (lid[qx[i]] - 1) / Bs;
-        int bj = (lid[qx[j]] - 1) / Bs;
-        if (bi != bj) {
-            return bi < bj;
+        if (ebl[i] != ebl[j]) {
+            return ebl[i] < ebl[j];
+        } else if (ebl[i] & 1) {
+            return epr[i] > epr[j];
         } else {
-            return (bool)((bi & 1) ^ (rid[qx[i]] < rid[qx[j]]));
+            return epr[i] < epr[j];
         }
     });
     yL = 1;
@@ -208,23 +211,24 @@ int main() {
             int y = yy[pos];
             int &f = yf[y];
             if (f) {
-                auto c = yc[f & 1];
-                for (int j = y; j <= Y; j += j & -j) {
-                    c[j] --;
-                }
+                yb[f & 1][(y - 1) / BS] --;
+                yc[f & 1][y] --;
             }
             f += delta;
             if (f) {
-                auto c = yc[f & 1];
-                for (int j = y; j <= Y; j += j & -j) {
-                    c[j] ++;
-                }
+                yb[f & 1][(y - 1) / BS] ++;
+                yc[f & 1][y] ++;
             }
         };
         auto query = [&] (int ty, int y) {
-            auto c = yc[ty];
             int res = 0;
-            for (int j = y; j >= 1; j -= j & -j) {
+            auto b = yb[ty];
+            auto c = yc[ty];
+            int k = (y - 1) / BS;
+            for (int j = 0; j < k; j ++) {
+                res += b[j];
+            }
+            for (int j = k * BS + 1; j <= y; j ++) {
                 res += c[j];
             }
             return res;
@@ -232,7 +236,6 @@ int main() {
         int j = ei[i];
         int el = lid[qx[j]];
         int er = rid[qx[j]];
-        printf("j = %d, el = %d, er = %d, qty = %d, qy = %d\n", j, el, er, qty[j], qy[j]);
         while (yR < er) {
             modify(++yR, 1);
         }
