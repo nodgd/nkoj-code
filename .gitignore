@@ -43,6 +43,8 @@
 *.bmp
 *.tiff
 *.icon
+*.mp4
+*.avi
 
 ## 从NKOJ上下载的数据压缩包
 */TestData_P*.zip

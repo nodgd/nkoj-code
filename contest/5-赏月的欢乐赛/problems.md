@@ -104,7 +104,7 @@ No
 
 对于40%的数据，$L\leq 10^4$。
 
-对于100%的数据，$1\leq T\leq50, 1\leq L\leq 10^9$，其他数据都是$1\sim200$之间的整数。
+对于100%的数据，$1\leq T\leq50, 1\leq L\leq 10^9$，其他数据都是$1\sim200$之间的整数，保证$a_0\leq a_1, b_0\leq b_1, c_0\leq c_1$。
 
 <div STYLE="page-break-after: always;"></div>
 # 白露暧空，素月流天

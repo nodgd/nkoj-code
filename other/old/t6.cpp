@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <bits/stdc++.h>
 
 using namespace std;
@@ -488,6 +489,146 @@ namespace H6 {
     }
 }
 
+namespace I1 {
+    //Dijkstra - NKOJ1120 - 最短路默写
+    const int INF = 999999999;
+    const int MAX_N = 100 + 5;
+    int N, M, A, B;
+    int edge[MAX_N][MAX_N];
+    int dis[MAX_N];
+    bool mark[MAX_N];
+    int main() {
+        scanf("%d%d", &N, &M);
+        for (int i = 1; i <= N; i ++) {
+            for (int j = 1; j <= M; j ++) {
+                edge[i][j] = INF;
+            }
+        }
+        for (int i = 1; i <= M; i ++) {
+            int x, y, z;
+            scanf("%d%d%d", &x, &y, &z);
+            if (edge[x][y] > z) {
+                edge[x][y] = z;
+                edge[y][x] = z;
+            }
+        }
+        scanf("%d%d", &A, &B);
+        for (int i = 1; i <= N; i ++) {
+            dis[i] = INF;
+            mark[i] = false;
+        }
+        dis[A] = 0;
+        for (int i = 1; i <= N; i ++) {
+            int k = -1;
+            for (int j = 1; j <= N; j ++) {
+                if (!mark[j] && (k == -1 || dis[j] < dis[k])) {
+                    k = j;
+                }
+            }
+            mark[k] = true;
+            if (k == B) {
+                break;
+            }
+            for (int j = 1; j <= N; j ++) {
+                dis[j] = min(dis[j], dis[k] + edge[k][j]);
+            }
+        }
+        printf("%d\n", dis[B]);
+        return 0;
+    }
+}
+
+namespace I2 {
+    //Dijkstra - NKOJ3639 - 最短路默写2
+    const long long INF = 999999999999999999ll;
+    const int MAX_N = 400000 + 5;
+    const int MAX_M = 4000000 + 5;
+    int N, M, A, B;
+
+    struct Edge {
+        int x, y, z, next;
+    } e[MAX_M];
+    int elast[MAX_N];
+
+    struct PQNode {
+        int u;
+        long long dis;
+        PQNode(int u_, long long dis_) {
+            u = u_;
+            dis = dis_;
+        }
+    };
+    bool operator < (PQNode a, PQNode b) {
+        return a.dis > b.dis;
+    }
+
+    long long dis[MAX_N];
+    bool mark[MAX_N];
+    int main() {
+        scanf("%d%d", &N, &M);
+        for (int i = 1, j = 1; i <= M; i ++) {
+            int x, y, z;
+            scanf("%d%d%d", &x, &y, &z);
+            e[j].x = x;
+            e[j].y = y;
+            e[j].z = z;
+            e[j].next = elast[x];
+            elast[x] = j ++;
+            e[j].x = y;
+            e[j].y = x;
+            e[j].z = z;
+            e[j].next = elast[y];
+            elast[y] = j ++;
+        }
+        scanf("%d%d", &A, &B);
+        for (int i = 1; i <= N; i ++) {
+            dis[i] = INF;
+            mark[i] = false;
+        }
+        dis[A] = 0;
+        priority_queue<PQNode> pq;
+        pq.push(PQNode(A, 0));
+        while (!pq.empty()) {
+            int u = pq.top().u;
+            pq.pop();
+            if (mark[u]) {
+                continue;
+            }
+            if (u == B) {
+                break;
+            }
+            mark[u] = true;
+            for (int j = elast[u]; j; j = e[j].next) {
+                int v = e[j].y;
+                if (dis[v] > dis[u] + e[j].z) {
+                    dis[v] = dis[u] + e[j].z;
+                    pq.push(PQNode(v, dis[v]));
+                }
+            }
+        }
+        printf("%lld\n", dis[B]);
+        return 0;
+    }
+}
+
+namespace I3 {
+    #include <queue>
+    int main() {
+        priority_queue<int> pq;     //大根堆
+        // priority_queue<int, vector<int>, greater<int>> pq;  //小根堆要复杂些，背下来！
+        pq.push(2);                 //插入一个2
+        pq.push(3);                 //插入一个3
+        cout << pq.top() << endl;   //大：输出3         小：输出2
+        pq.push(6);                 //插入一个6
+        cout << pq.size() << endl;  //大：输出3         小：输出3
+        cout << pq.top() << endl;   //大：输出6         小：输出2
+        pq.pop();                   //删除6
+        pq.pop();                   //删除3
+        cout << pq.top() << endl;   //大：输出2         小：输出6
+        return 0;
+    }
+}
+
 int main() {
-    H6::main();
+    I2::main();
 }
