@@ -629,6 +629,151 @@ namespace I3 {
     }
 }
 
+namespace J1 {
+    //并查集
+    int fath[100000 + 5];
+    int get_father(int i) {
+        return i == fath[i] ? i : fath[i] = get_father(fath[i]);
+    }
+    int main() {
+
+        return 0;
+    }
+}
+
+namespace J2 {
+    //带权并查集
+    int fath[100000 + 5], dis[100000 + 5], size[100000 + 5];
+    int get_father(int i) {
+        if (fath[i] == i) {
+            return i;
+        } else {
+            int j = get_father(fath[i]);
+            dis[i] += dis[fath[i]];
+            return fath[i] = j;
+        }
+    }
+    void follow(int i, int j) {
+        i = get_father(i);
+        j = get_father(j);
+        if (i != j) {
+            fath[i] = j;
+            dis[i] = size[j];
+            size[j] += size[i];
+        }
+    }
+
+    int main() {
+
+        return 0;
+    }
+}
+
+namespace K1 {
+    //迭代器
+    void run_vector() {
+        vector<pair<int,int>> v;                //声明容器
+        v.push_back(make_pair(1,10));
+        v.push_back(make_pair(2,20));
+        v.push_back(make_pair(3,30));
+        vector<pair<int,int>>::iterator it;     //声明迭代器
+        it = v.begin();                         //迭代器it指向v[0]
+        *it = make_pair(4, 40);                 //改变v[0]的值
+        it->first = 5;                          //改变v[0].first的值
+        it->second = 50;                        //改变v[0].second的值
+        it ++;                                  //it指向v[1]
+        -- it;                                  //it指向v[0]
+        for (it = v.begin(); it != v.end(); it ++) {    //遍历v
+            printf("(%d,%d)", it->first, it->second);
+        }
+    }
+
+    void run_string() {
+        string s = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        string::iterator it1 = s.begin() + 10;
+        string::iterator it2 = s.end() - 5;
+        printf("%c %c\n", *it1, *it2);          //输出“K V”
+        printf("%d\n", it1 < it2);              //输出“1”
+        it1 += 16;                              //刚好加爆了
+        printf("%d\n", it1 == s.end());         //输出“1”
+        it1 += 1666;                            //彻底加爆了
+        printf("%c\n", *it1);                   //理论上应该RuntimeError
+    }
+
+    void run_set() {
+        set<int> s;
+        s.insert(5);        //插入5
+        s.insert(10);       //插入10
+        s.insert(2);        //插入2
+        s.insert(7);        //插入7，此时s里面是{2,5,7,10}
+        s.insert(7);        //再次插入7，无效操作
+        printf("%u\n", s.size());   //输出4
+        s.erase(5);         //删除5，此时s里面是{2,7,10}
+        s.erase(6);         //删除6，无效操作
+        printf("%u\n", s.size());   //输出3
+        printf("%d\n", s.count(5)); //输出0
+        printf("%d\n", s.count(6)); //输出0
+        printf("%d\n", s.count(10));//输出1
+        set<int> s2 = s;    //s2里面也是{2,7,10}
+        s.clear();          //将s清空
+        s.swap(s2);         //交换s和s2里面的内容，这样写是
+                            //O(1)时间复杂度，比swap(s,s2)快得多
+
+
+        //此时s里面是{2,7,10}
+        set<int>::iterator it;
+        for (it = s.begin(); it != s.end(); it ++) {    //遍历s，输出“2 7 10 \n”
+            printf("%d ", *it);
+        }
+        printf("\n");
+        it = s.find(7);             //找=7的数，返回7的迭代器
+        it = s.find(5);             //找=5的数，找不到时返回s.end()
+        it = s.lower_bound(3);      //找第一个>=3的数，返回7的迭代器
+        it = s.upper_bound(7);      //找第一个>7的数，返回10的迭代器
+        s.erase(it);                //删除it指向的数据，此时s里面是{2,7}，且it迭代器失效
+        printf("%d\n", *it);        //失效的迭代器，理论上应该RuntimeError
+        printf("%d\n", *s.end());   //无效的迭代器，理论上应该RuntimeError
+        it = -- s.end();            //it指向末尾元素7
+        printf("%d\n", *it);        //输出7
+    }
+
+    void run_map() {
+        map<double, string> m;
+        m[5] = "##5";           //5映射"##5"
+        m[-1] = "$$-1";         //-1映射"$$-1"
+        m[999] = "&&999";       //999映射"&&999"
+        printf("%d\n", m.size());       //输出3
+        printf("%d\n", m.count(5));     //输出1
+        cout << m[-1] << endl;           //输出“$$-1”
+        m.erase(5);             //删除5的映射关系
+        printf("%d\n", m.size());       //输出2
+        m.insert(make_pair(1, "@@1"));  //另一种插入方式
+        
+        map<double, string> m2 = m;     //复制一份
+        m.clear();                      //清空
+        m2.swap(m);                     //高效的交换数据写法
+
+        //此时m里面是{-1:"$$-1", 1:"@@1", 999:"&&999"}
+        map<double, string>::iterator it;
+        for (it = m.begin(); it != m.end(); it ++) {
+            cout << it->first << ":" << it->second << ", ";
+        }   //遍历m，输出所有对应关系“-1:$$-1, 1:@@1, 999:&&999, \n”
+        printf("\n");
+        it = m.find(5);     //找不到，返回m.end()
+        it = m.find(1);     //找得到，返回1的迭代器
+        cout << it->first << ":" << it->second << endl; //输出“1:@@1”
+        it = m.lower_bound(-1); //返回-1的迭代器
+        it = m.upper_bound(-1); //返回1的迭代器
+        m.erase(it);        //删除-1的映射关系，此时m里面是{-1:"$$-1", 999:"&&999"}
+        cout << (-- m.end())->second << endl;   //输出“&&999”
+    }
+
+    int main() {
+        run_map();
+        return 0;
+    }
+}
+
 int main() {
-    I2::main();
+    K1::main();
 }
