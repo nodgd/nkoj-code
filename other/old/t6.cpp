@@ -774,6 +774,49 @@ namespace K1 {
     }
 }
 
+namespace L1 {
+    //kruscal
+    
+    //用结构体存边，便于排序
+    struct Edge {
+        int x, y, z;
+    };
+    bool operator < (Edge a, Edge b) {
+        return a.z < b.z;
+    }
+    Edge e[500000 + 5];
+
+    //并查集
+    int fath[100000 + 5];
+    int get_fath(int i) {
+        return fath[i] == i ? i : fath[i] = get_fath(fath[i]);
+    }
+
+    int n, m;
+
+    int main() {
+        //读入数据
+        //初始化并查集
+        sort(e + 1, e + 1 + m);
+        int ans = 0;
+        for (int i = 1, cnt = 0; i <= m && cnt < n - 1; i ++) {
+            //考虑第i条边e[i]，已选cnt条边
+            int x = get_fath(e[i].x);
+            int y = get_fath(e[i].y);
+            if (x != y) {
+                cnt ++;
+                ans += e[i].z;
+                fath[x] = y;
+            }
+        }
+        printf("%d\n", ans);
+        return 0;
+    }
+}
+
+namespace M1 {
+}
+
 int main() {
-    K1::main();
+    L1::main();
 }
