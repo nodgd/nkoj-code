@@ -15,6 +15,8 @@ int main() {
         typedef __int128_t i128;
         typedef __uint128_t u128;
     #endif
+    typedef float f32;
+    typedef double f64;
 
     static char _R_read_buf[1 << 20];
     char* _R_read_ptr = _R_read_buf;
@@ -102,15 +104,43 @@ int main() {
         return flag ? -x : x;
     };
 
-    const int MAX_N = 16 * 2 + 5;
-    int n, N;
-    static char a[MAX_N], b[MAX_N];
+    typedef pair<int,int> pii;
+    const int MAX_N = 1000000 + 5;
+    const int P = 1000000007;
+
+    int n;
+    static int a[MAX_N];
+    static int as[MAX_N];
+    int m;
+    int len;
+    static int f[MAX_N];
+    static vector<pair<int,int>> fs[MAX_N];
+
     n = read_int();
-    N = read_int();
-
-
-
-
-
+    for (int i = 1; i <= n; i ++) {
+        a[i] = read_int();
+        as[i] = a[i];
+    }
+    sort(as + 1, as + 1 + n);
+    m = unique(as + 1, as + 1 + n) - as - 1;
+    for (int i = 1; i <= n; i ++) {
+        a[i] = lower_bound(as + 1, as + 1 + m, a[i]) - as;
+    }
+    len = 0;
+    for (int i = 1; i <= n + 1; i ++) {
+        int k = lower_bound(f + 1, f + 1 + len, m + 1 - a[i]) - f;
+        f[k] = m + 1 - a[i];
+        len = len < k ? k : len;
+        int g = k == 1;
+        if (k > 1) {
+            int p = upper_bound(fs[k - 1].begin(), fs[k - 1].end(), make_pair(a[i], P + 1)) - fs[k - 1].begin();
+            g = (fs[k - 1].back().second - (p ? fs[k - 1][p - 1].second : 0) + P) % P;
+        }
+        if (!fs[k].empty() && fs[k].back().first == a[i]) {
+            fs[k].pop_back();
+        }
+        fs[k].push_back(make_pair(a[i], fs[k].empty() ? g : (g + fs[k].back().second) % P));
+    }
+    printf("%d %d\n", len - 1, fs[len].back().second);
     return 0;
 }
