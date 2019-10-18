@@ -19,10 +19,10 @@ int main() {
     typedef double f64;
 
     static char _R_read_buf[1 << 20];
-    char* _R_read_ptr = _R_read_buf;
-    char* _R_read_end = _R_read_buf;
-    bool _R_read_eof = false;
-    auto read_char = [&] () {
+    static char* _R_read_ptr = _R_read_buf;
+    static char* _R_read_end = _R_read_buf;
+    static bool _R_read_eof = false;
+    static auto read_char = [&] () {
         if (_R_read_eof) {
             return '\0';
         }
@@ -36,7 +36,7 @@ int main() {
         }
         return *_R_read_ptr ++;
     };
-    auto read_eof = [&] () {
+    static auto read_eof = [&] () {
         char ch = read_char();
         while (!_R_read_end && ch <= ' ') {
             ch = read_char();
@@ -44,14 +44,14 @@ int main() {
         _R_read_ptr -= !_R_read_eof;
         return _R_read_eof;
     };
-    auto read_visible_char = [&] () {
+    static auto read_visible_char = [&] () {
         char ch = read_char();
         while (!_R_read_eof && ch <= ' ') {
             ch = read_char();
         }
         return ch;
     };
-    auto read_string = [&] (char* s, bool accept_space = false) {
+    static auto read_string = [&] (char* s, bool accept_space = false) {
         char ch = read_char();
         while (!_R_read_eof && (ch < ' ' || (ch == ' '  && !accept_space))) {
             ch = read_char();
@@ -65,7 +65,7 @@ int main() {
         }
         *s = 0;
     };
-    auto read_int = [&] () {
+    static auto read_int = [&] () {
         int x = 0;
         bool flag = false;
         char ch = read_char();
@@ -84,7 +84,7 @@ int main() {
         }
         return flag ? -x : x;
     };
-    auto read_int64 = [&] () {
+    static auto read_int64 = [&] () {
         i64 x = 0;
         bool flag = false;
         char ch = read_char();
