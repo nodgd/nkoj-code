@@ -815,8 +815,118 @@ namespace L1 {
 }
 
 namespace M1 {
+    //Sparse Table
+    const int MAX_N = 100000 + 5;
+    const int MAX_K = 17;
+    int N, K, M;
+    int f[MAX_N][MAX_K];
+    int main() {
+        scanf("%d", &N);
+        for (int i = 1; i <= N; i ++) {
+            scanf("%d", &f[i][0]);
+        }
+        K = log2(N);
+        for (int j = 1, i; j <= K; j ++) {
+            for (i = 1; i <= N - (1 << j - 1); i ++) {
+                f[i][j] = max(f[i][j - 1], f[i + (1 << j - 1)][j - 1]);
+            }
+            for ( ; i <= N; i ++) {
+                f[i][j] = f[i][j - 1];  
+            }
+        }
+        scanf("%d", &M);
+        for (int i = 1; i <= M; i ++) {
+            int l, r;
+            scanf("%d%d", &l, &r);
+            int j = log2(r - l + 1);
+            int ans = max(f[l][j], f[r - (1 << j) + 1][j]);
+            printf("%d\n", ans);
+        }
+        return 0;
+    }
+}
+
+namespace M2 {
+    //暴力LCA
+    const int MAX_N = 100000 + 5;
+    const int MAX_K = 17;
+    int N, K;
+    int ey[MAX_N << 1], enext[MAX_N << 1], elast[MAX_N];
+    int fath[MAX_N], depth[MAX_N];
+    void dfs(int u, int fa) {
+        fath[u] = fa;
+        depth[u] = depth[fa] + 1;
+        for (int j = elast[u]; j; j = enext[j]) {
+            int v = ey[j];
+            if (v != fa) {
+                dfs(v, u);
+            }
+        }
+    }
+    int get_lca(int u, int v) {
+        if (depth[u] < depth[v]) swap(u, v);
+        while (depth[u] != depth[v]) u = fath[u];
+        while (u != v) u = fath[u], v = fath[v];
+        return u;
+    }
+    int main() {
+        return 0;
+    }
+}
+namespace M3 {
+    //倍增LCA
+    const int MAX_N = 100000 + 5;
+    const int MAX_K = 17;
+    int N, K;
+    int ey[MAX_N << 1], enext[MAX_N << 1], elast[MAX_N];
+    int depth[MAX_N], f[MAX_N][MAX_K];
+    void dfs(int u, int fa) {
+        depth[u] = depth[fa] + 1;
+        f[u][0] = fa;
+        for (int j = 1; ; j ++) {
+            f[u][j] = f[f[u][j - 1]][j - 1];
+            if (f[u][j] == 0) {
+                K = max(K, j - 1);
+                break;
+            }
+        }
+        for (int j = elast[u]; j; j = enext[j]) {
+            int v = ey[j];
+            if (v != fa) {
+                dfs(v, u);
+            }
+        }
+    }
+    int get_lca(int u, int v) {
+        if (depth[u] < depth[v]) swap(u, v);
+        for (int j = K; j >= 0; j --) 
+            if (depth[f[u][j]] >= depth[v])
+                u = f[u][j];
+        if (u == v) return u;
+        for (int j = K; j >= 0; j --)
+            if (f[u][j] != f[v][j]) 
+                u = f[u][j], v = f[v][j];
+        return f[u][0];
+    }
+
+    int main() {
+        scanf("%d", &N);
+        for (int i = 1, j = 1; i < N; i ++) {
+            int x, y;
+            scanf("%d%d", &x, &y);
+            ey[j] = y;
+            enext[j] = elast[x];
+            elast[x] = j ++;
+            ey[j] = x;
+            enext[j] = elast[y];
+            elast[y] = j ++;
+        }
+        K = log2(N);
+        dfs(1, 0);
+        return 0;
+    }
 }
 
 int main() {
-    L1::main();
+    M2::main();
 }
