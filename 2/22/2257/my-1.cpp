@@ -104,11 +104,9 @@ int main() {
         return flag ? -x : x;
     };
 
-    const int MAX_N = 1000 + 5;
-    static int T, N;
     struct Point {
         int x, y;
-        Point() :x(0), y(0) {}
+        Point(int x_ = 0, int y_ = 0 ) :x(x_), y(y_) {}
         void read() {
             x = read_int();
             y = read_int();
@@ -117,13 +115,90 @@ int main() {
             return x < a.x || (x == a.x && y < a.y);
         }
     };
-    T = read_int();
+    struct Rectangle {
+        Point a, b;
+        Rectangle() {}
+        void read() {
+            a.read();
+            b.read();
+            if (a.x > b.x) {
+                swap(a.x, b.x);
+            }
+            if (a.y > b.y) {
+                swap(a.y, b.y);
+            }
+        }
+        Point get(int i) {
+            if (i == 0) {
+                return a;
+            } else if (i == 1) {
+                return Point(a.x, b.y);
+            } else if (i == 2) {
+                return Point(b.x, a.y);
+            } else {
+                return b;
+            }
+        }
+    };
+    struct SetNode {
+        int i, l, r;
+        SetNode(int i_, int l_, int r_) : i(i_), l(l_), r(r_) {}
+        bool operator < (const SetNode &n) const {
+            return l < n.l || (l == n.l && r < n.r);
+        }
+    };
+    int T = read_int();
     while (T --) {
+        const int MAX_N = 1000 + 5;
+        static Point st, en;
+        static int N;
+        static Rectangle rec[MAX_N];
+        st.read();
+        en.read();
+        N = read_int();
+        for (int i = 1; i <= N; i ++) {
+            rec[i].read();
+        }
+        map<Point, int> pid;
+        function<void(const Point&)> add_point = [&] (const Point &p) {
+            if (!pid.count(p)) {
+                pid[p] = pid.size() + 1;
+            }
+        };
+        add_point(st);
+        add_point(en);
+        for (int i = 1; i <= N; i ++) {
+            for (int j = 0; j < 4; j ++) {
+                add_point(rec[i].get(j));
+            }
+        }
+        function<void(function<Point(Point)>)> create_graph = [&] (function<Point(Point)> trans) {
+            static int ri[MAX_N];
+            for (int i = 1; i <= N; i ++) {
+                ri[i] = i;
+            }
+            sort(ri + 1, ri + 1 + N, [&] (int i, int j)) {
+                return trans(rec[i].a).y < trans(rec[j].a).y;
+            };
+            set<SetNode> seg;
+            for (int i = 1; i <= N; i ++) {
+                int j = ri[i];
+                
+            }
+
+
+
+
+        };
+        create_graph([] (Point p) { return p; });
+        create_graph([] (Point p) { return Point(p.x, -p.y); });
+        create_graph([] (Point p) { return Point(p.y, p.x); });
+        create_graph([] (Point p) { return Point(p.y, -p.x); });
+
 
 
 
     }
-
 
 
 

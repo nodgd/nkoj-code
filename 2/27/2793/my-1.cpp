@@ -113,7 +113,7 @@ int main() {
     B = read_int();
     LOG = log2(N);
     function<void(int, int)> get_fath = [&] (int u, int j) {
-        if (j <= 0) {
+        if (j <= 0 || f[u][j]) {
             return;
         }
         if (!f[u][j - 1]) {
@@ -142,29 +142,40 @@ int main() {
             int k = read_int();
             t = (t + last_ans * B) % M;
             u = (u + last_ans * B) % N + 1;
-            k = (k + last_ans * N) % N;
+            k = (k + last_ans * B) % N;
             for (int j = LOG; j >= 0; j --) {
-                if ((1 << j) <= t) {
+                if ((1 << j) <= k) {
                     if (!f[u][j]) {
                         get_fath(u, j);
                     }
-                    if (!f[u][j] || ft[u][j] > k) {
+                    if (!f[u][j] || ft[u][j] > t) {
                         u = 0;
                         break;
                     }
                     u = f[u][j];
-                    t -= 1 << j;
+                    k -= 1 << j;
                 }
             }
             printf("%d\n", u);
+            last_ans = u;
         } else {
-
+            int t = read_int();
+            int u = read_int();
+            int k = 0;
+            t = (t + last_ans * B) % M;
+            u = (u + last_ans * B) % N + 1;
+            for (int j = LOG; j >= 0; j --) {
+                if (!f[u][j]) {
+                    get_fath(u, j);
+                }
+                if (f[u][j] && ft[u][j] <= t) {
+                    u = f[u][j];
+                    k += 1 << j;
+                }
+            }
+            printf("%d\n", k);
+            last_ans = k;
         }
     }
-
-
-
-
-
     return 0;
 }
