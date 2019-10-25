@@ -927,6 +927,95 @@ namespace M3 {
     }
 }
 
+namespace N1 {
+    //状压DP：传球游戏
+    const int MAX_N = 16 + 5;
+    const int MAX_2N = 1 << 16 | 5;
+    const int INF = 999999999;
+    int N, cost[MAX_N][MAX_N];
+    int f[MAX_2N][MAX_N];
+    int main() {
+        scanf("%d", &N);
+        for (int i = 0; i < N; i ++) {
+            for (int j = 0; j < N; j ++) {
+                scanf("%d", &cost[i][j]);
+            }
+        }
+        for (int S = 0; S < 1 << N; S ++) {
+            for (int i = 0; i < N; i ++) {
+                f[S][i] = INF;
+            }
+        }
+        for (int i = 0; i < N; i ++) {
+            f[1 << i][i] = 0;
+        }
+        for (int S = 2; S < 1 << N; S ++) {
+            for (int i = 0; i < N; i ++) {
+                if (S >> i & 1) {
+                    for (int j = 0; j < N; j ++)
+                    if (i != j && (S >> j & 1)) {
+                        f[S][i] = min(f[S][i], f[S ^ 1 << i][j] + cost[j][i]);
+                    }
+                }
+            }
+        }
+        int ans = INF;
+        for (int i = 0; i < N; i ++) {
+            ans = min(ans, f[(1 << N) - 1][i]);
+        }
+        printf("%d\n", ans);
+        return 0;
+    }
+}
+
+namespace N2 {
+    //状压：枚举子集
+    int main() {
+        int S = 0x66;
+        int k = log2(S);
+
+        for (int T = S; T; T = T - 1 & S) { }
+
+        for (int T = S - 1 & S; T != S; T = T - 1 & S) { }
+
+        for (int T = S - 1 & S; T; T = T - 1 & S) { }
+
+        return 0;
+    }
+}
+
+namespace N3 {
+    //状压NKOJ 4751
+    const int MAX_2N = 1 << 16 | 5;
+    int N, W;
+    int w[MAX_2N], t[MAX_2N], f[MAX_2N];
+    int main() {
+        scanf("%d%d", &W, &N);
+        for (int i = 0; i < N; i ++) {
+            scanf("%d%d", &t[1 << i], &w[1 << i]);
+            f[1 << i] = t[1 << i];
+        }
+        for (int S = 1; S < 1 << N; S ++) {
+            if (S & S - 1) {
+                t[S] = max(t[S & S - 1], t[S & -S]);
+                w[S] = w[S & S - 1] + w[S & -S];
+                if (w[S] <= W) {
+                    f[S] = t[S];
+                } else {
+                    f[S] = 999999999;
+                    for (int T = S - 1 & S; T; T = T - 1 & S) 
+                        if (w[T] <= W && f[S] > f[S ^ T] + t[T])  {
+                            f[S] = f[S ^ T] + t[T];
+                        }
+                }
+            }
+        }
+        printf("%d\n", f[(1 << N) - 1]);
+        return 0;
+    }
+}
+
+
 int main() {
-    M2::main();
+    N3::main();
 }
