@@ -1015,6 +1015,30 @@ namespace N3 {
     }
 }
 
+namespace O1 {
+    const int MAX_N = 200;
+    int N, M;
+    int ls[MAX_N], rs[MAX_N], size[MAX_N], score[MAX_N];
+    int f[MAX_N][MAX_N];
+    void dp(int u) {
+        if (ls[u]) dp(ls[u]);
+        if (rs[u]) dp(rs[u]);
+        size[u] = size[ls[u]] + size[rs[u]] + 1;
+        for (int k = 1; k <= M && k <= size[u]; k ++) {
+            int i1 = max(0, k - 1 - size[rs[u]]);
+            int i2 = min(k - 1, size[ls[u]]);
+            for (int i = i1; i <= i2; i ++) {
+                f[u][k] = max(f[u][k], f[ls[u]][i] + f[rs[u]][k - 1 - i] + score[u]);
+            }
+        }
+    }
+    int main() {
+        
+
+        return 0;
+    }
+}
+
 
 int main() {
     N3::main();

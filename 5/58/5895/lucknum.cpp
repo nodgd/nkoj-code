@@ -36,15 +36,5 @@ int main() {
     int n, m;
     scanf("%d%d%d", &n, &m, &p);
     printf("%d\n", comb(n + m - 1, m - 1));
-
-    const int mem = 240 << 20;
-    static char _[mem];
-    while (clock() < 950) {
-        int i = (rand() << 15 | rand()) % mem;
-        _[i] = rand();
-    }
-    fclose(stdin);
-    fclose(stdout);
-    printf("%s", _);
     return 0;
 }

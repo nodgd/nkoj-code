@@ -1,38 +1,18 @@
-#include <bits/stdc++.h>
-
+#include<bits/stdc++.h>
 using namespace std;
-
-const int MAX_N = 64;
-
-int n, m;
-int a[MAX_N], b[MAX_N];
-unsigned long long S, T;
-bool win;
-
-int main() {
-    scanf("%d%d", &n, &m);
-    for (int i = 0; i < n; i ++) {
-        scanf("%d%d", &a[i], &b[i]);
-    }
-    for (int i = 0; i < n; ++ i) {
-        for (int j = i + 1; j < n; ++ j) {
-            if (a[i] > a[j]) {
-                swap(a[i], a[j]);
-                swap(b[i], b[j]);
-            }
-        }
-    }
-    S = 0;
-    T = 0;
-    for (int i = 1, j = 0; i <= m; i ++) {
-        while (j < n && a[j] <= i) {
-            T |= 1ull << (b[j] - 1);
-            ++ j;
-        }
-        win = ~S & T;
-        S = S << 1 ^ win;
-    }
-    puts(win ? "Win" : "Loss");
-    printf("%x\n", S);
-    return 0;
+ 
+int main()
+{
+    int x,y;
+    cin>>x>>y;
+    if((x==0 || x == 1) && y==0)
+        cout<<0;
+    else if( x<0 && (abs(x) > y  && ( y>=x ) ))
+        cout<<x*(-1)*4 -1;
+    else if( x> 0 && ((x >= y) && (y > (x-1)*(-1))))
+        cout<< (x-1)*4+1;
+    else if( y > 0)
+        cout<<y*4-2;
+    else if(  y<0)
+        cout<<abs(y*4);
 }

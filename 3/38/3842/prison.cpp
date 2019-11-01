@@ -1,7 +1,4 @@
-#include <cstdio>
-#include <cstdlib>
-#include <algorithm>
-#include <ctime>
+#include <bits/stdc++.h>
 
 using namespace std;
 
@@ -37,15 +34,5 @@ int main() {
         }
     }
     printf("%d\n", f[1][M]);
-
-    const int mem = 240 << 20;
-    static char _[mem];
-    while (clock() < 950) {
-        int i = (rand() << 15 | rand()) % mem;
-        _[i] = rand();
-    }
-    fclose(stdin);
-    fclose(stdout);
-    printf("%s", _);
     return 0;
 }
