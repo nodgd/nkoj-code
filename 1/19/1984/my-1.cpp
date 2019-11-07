@@ -118,17 +118,22 @@ int main() {
     }
     f[1][V][0] = 0;
     f[1][V][1] = 0;
-    for (int k = 1; k <= N; k ++) {
+    for (int k = 2; k <= N; k ++) {
         auto fk = f[k & 1];
         auto ff = f[k & 1 ^ 1];
         for (int l = max(V - k + 1, 1); l <= V && l <= N - k + 1; l ++) {
-            
+            int r = l + k - 1;
+            fk[l][0] = l == V ? INF32 : min(
+                ff[l + 1][0] + (a[l + 1] - a[l]) * (b[l] + b[N] - b[r]),
+                ff[l + 1][1] + (a[r] - a[l]) * (b[l] + b[N] - b[r])
+            );
+            fk[l][1] = r == V ? INF32 : min(
+                ff[l][0] + (a[r] - a[l]) * (b[l - 1] + b[N] - b[r - 1]),
+                ff[l][1] + (a[r] - a[r - 1]) * (b[l - 1] + b[N] - b[r - 1])
+            );
         }
     }
-
-
-
-
-
+    int ans = min(f[N & 1][1][0], f[N & 1][1][1]);
+    printf("%d\n", ans);
     return 0;
 }

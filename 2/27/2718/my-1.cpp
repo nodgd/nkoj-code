@@ -27,7 +27,7 @@ int main() {
     }
     f[0][R] = 1;
     for (int i = 1; i <= N; i ++) {
-        int T1 = 0;
+        int MT1 = R - C[i - 1], T1 = MT1;
         do {
             int T = C[i - 1] | T1;
             if (!f[i - 1][T] || R - T & C[i]) {
@@ -41,7 +41,7 @@ int main() {
                     fis -= fis >= P ? P : 0;
                 }
             } while (S1 = S1 - 1 & R - S0);
-        } while (T1 = T1 - 1 & R - C[i - 1]);
+        } while ((T1 = T1 - 1 & MT1) != MT1);
     }
     printf("%d\n", f[N][R]);
     return 0;
