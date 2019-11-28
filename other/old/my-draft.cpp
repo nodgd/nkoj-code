@@ -1016,6 +1016,7 @@ namespace N3 {
 }
 
 namespace O1 {
+    //选课
     const int MAX_N = 200;
     int N, M;
     int ls[MAX_N], rs[MAX_N], size[MAX_N], score[MAX_N];
@@ -1039,6 +1040,165 @@ namespace O1 {
     }
 }
 
+namespace O2 {
+    //选课2.0s
+    const int MAX_N = 300 + 5;
+    int N, M;
+    int a[MAX_N], bro[MAX_N], son[MAX_N];
+    int size[MAX_N], f[MAX_N][MAX_N];
+    void dp(int u) {
+        if (son[u]) dp(son[u]);
+        if (bro[u]) dp(bro[u]);
+        int s = son[u], b = bro[u];
+        size[u] = size[s] + size[b] + 1;
+        for (int k = 1; k <= M && k <= size[u]; k ++) {
+            f[u][k] = f[b][k];
+            for (int i = max(1, k - size[b]); i <= k && i <= size[s] + 1; i ++) {
+                if (f[u][k] < f[s][i - 1] + f[b][k - i] + a[u]) {
+                    f[u][k] = f[s][i - 1] + f[b][k - i] + a[u];
+                }
+            }
+        }
+    }
+    int main() {
+        scanf("%d%d", &N, &M);
+        N ++; M ++;
+        for (int i = 1, fa; i < N; i ++) {
+            scanf("%d%d", &fa, &a[i]);
+            fa = fa ? fa : N;
+            bro[i] = son[fa];
+            son[fa] = i;
+        }
+        dp(N);
+        printf("%d\n", f[N][M]);
+        return 0;
+    }
+}
+
+namespace O3 {
+    //没有上司的晚会
+    const int MAX_N = 6000 + 5;
+    int N, a[MAX_N];
+    int son[MAX_N], bro[MAX_N], fath[MAX_N];
+    int f[MAX_N][2], ans;
+    void dp(int u) {
+        f[u][1] = a[u];
+        for (int v = son[u]; v; v = bro[v]) {
+            dp(v);
+            f[u][0] += max(f[v][0], f[v][1]);
+            f[u][1] += f[v][0];
+        }
+    }
+    int main() {
+        scanf("%d", &N);
+        for (int i = 1; i <= N; i ++) {
+            scanf("%d", &a[i]);
+        }
+        while (true) {
+            int u, v;
+            scanf("%d%d", &u, &v);
+            if (!u && !v) {
+                break;
+            }
+            fath[u] = v;
+            bro[u] = son[v];
+            son[v] = u;
+        }
+        for (int i = 1; i <= N; i ++) {
+            if (!fath[i]) {
+                dp(i);
+                int tmp = max(f[i][0], f[i][1]);
+                ans += max(tmp, 0);
+            }
+        }
+        printf("%d\n", ans);
+        return 0;
+    }
+}
+
+namespace O4{
+    //警卫安排
+    const int MAX_N = 720 + 5;
+    const int INF32 = 999999999;
+    int N, R;
+    int son[MAX_N], bro[MAX_N];
+    int a[MAX_N], f[MAX_N][3];
+    void dp(int u) {
+        f[u][1] = a[u];
+        int tmp = INF32;
+        for (int v = son[u]; v; v = bro[v]) {
+            dp(v);
+            int f12 = min(f[v][1], f[v][2]);
+            f[u][0] += f12;
+            f[u][1] += min(f[v][0], f12);
+            f[u][2] += f12;
+            tmp = min(tmp, f[v][1] - f12);
+        }
+        f[u][2] += tmp;
+    }
+    int main() {
+        scanf("%d", &N);
+        R = N * (N + 1) / 2;
+        for (int i = 1; i <= N; i ++) {
+            int k, m, s;
+            scanf("%d", &k);
+            scanf("%d%d", &a[k], &m);
+            while (m --) {
+                scanf("%d", &s);
+                R -= s;
+                bro[s] = son[k];
+                son[k] = s;
+            }
+        }
+        dp(R);
+        printf("%d\n", min(f[R][1], f[R][2]));
+        return 0;
+    }
+}
+
+namespace O5 {
+    //最长链
+    void dp(int u) {
+        f[u][0] = -999999999;
+        f[u][1] = -999999999;
+        for (/*儿子v,边长w*/) {
+            dp(v);
+            f[u][1] = max(f[u][1], f[u][0] + f[v][0] + w);
+            f[u][1] = max(f[v][1]);
+            f[u][0] = max(f[u][0], f[v][0] + w);
+        }
+    }
+    int main() {
+        //简化版问题
+        int ans = -999999999;
+        for (int i = 1, max_a = -999999999; i <= m; i ++) {
+            ans = max(ans, a[i] + max_a);
+            max_a = max(max_a, a[i]);
+        }
+        cout << ans << endl;
+
+
+    }
+}
+
+namespace O6 {
+    //铁路长度
+    void dp(int u) {
+        f[u][0] = 0;
+        int x = -999999999, y = -999999999;
+        for (/* 儿子v,边长w */) {
+            dp(v);
+            int f01 = max(f[v][0], f[v][1]);
+            int f12 = max(f[v][1], f[v][2]);
+            f[u][0] += f12;
+            int t = f01 + w - f12;
+            if (t > x) y = x, x = t;
+            else if (t > y) y = t;
+        }
+        f[u][1] = f[u][0] + x;
+        f[u][2] = f[u][0] + x + y;
+    }
+}
 
 int main() {
     N3::main();

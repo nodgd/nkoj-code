@@ -108,8 +108,8 @@ int main() {
     const int MAX_NTT = 1 << 20 | 5;
     const int P = 998244353, g = 3;
     static int N, Q, M, MM;
-    static char a[MAX_N];
-    static int s[MAX_N], b[MAX_NTT], c[MAX_NTT], rev[MAX_NTT], w[MAX_NTT];
+    static char a[MAX_NTT];
+    static int s[MAX_NTT], b[MAX_NTT], c[MAX_NTT], rev[MAX_NTT], w[MAX_NTT];
     N = read_int();
     read_string(a + 1);
     for (int i = 1; i <= N; i ++) {
@@ -128,7 +128,6 @@ int main() {
         for (int m = 1, k = i; m < MM; m <<= 1, k >>= 1) {
             rev[i] = rev[i] << 1 | k & 1;
         }
-        printf("rev[%d]=%d\n", i, rev[i]);
     }
     auto power_mod = [&] (int a, int b) {
         int c = 1;
@@ -149,7 +148,7 @@ int main() {
         }
         w[0] = 1;
         for (int m = 1; m < n; m <<= 1) {
-            int w0 = power_mod(g, P - 1 + ty * (P - 1) / m);
+            int w0 = power_mod(g, P - 1 + ty * (P - 1 >> 1) / m);
             for (int i = 1; i < m; i ++) {
                 w[i] = 1ll * w[i - 1] * w0 % P;
             }
@@ -171,32 +170,16 @@ int main() {
             }
         }
     };
-    for (int i = 0; i < MM; i ++) {
-        printf("%d", b[i]);
-    }
-    printf("\n");
-    for (int i = 0; i < MM; i ++) {
-        printf("%d", c[i]);
-    }
-    printf("\n");
     ntt(b, MM, 1);
-    for (int i = 0; i < MM; i ++) {
-        printf("%d ", b[i]);
-    }
-    printf("\n");
     ntt(c, MM, 1);
     for (int i = 0; i < MM; i ++) {
         b[i] = 1ll * b[i] * c[i] % P;
     }
     ntt(b, MM, -1);
-    for (int i = 0; i < MM; i ++) {
-        printf("%d", b[i]);
-    }
-    printf("\n");
     Q = read_int();
     for (int i = 1; i <= Q; i ++) {
         int x = read_int();
-        if (b[M + x]) {
+        if (x >= 0 && x <= M && b[M + x]) {
             printf("happy helang\n");
         } else {
             printf("poor isaacus\n");
