@@ -162,11 +162,11 @@ int main() {
     scanf("%d%d", &N, &K);
     n = upto2(N);
     static int a[MAX_N] = {1, -2, -3}, b[MAX_N];
-    poly_sqrt(a, n, b, n);
+    poly_sqrt(a, n, b, N - K + 2);
     for (int i = 1; i < n; i ++) b[i - 1] = 1ll * (P + (i <= 1) - b[i]) * (P + 1 >> 1) % P;
-    poly_log(b, n, a, n);
+    poly_log(b, n, a, N - K + 2);
     for (int i = 0; i < n; i ++) a[i] = 1ll * a[i] * (K - 1) % P;
-    poly_exp(a, n, b, N - K + 10);
+    poly_exp(a, n, b, N - K + 2);
     printf("%d\n", b[N - K + 1]);
     fprintf(stderr, "clock=%d\n", clock());
     return 0;

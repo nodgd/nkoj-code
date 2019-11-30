@@ -27,6 +27,15 @@ namespace PolyNTT {
         return m;
     }
 
+    void print(const Poly &a, const char* suffix, int n = 0x7fffffff) {
+        n = min(n, (int) a.size());
+        printf("{");
+        for (int i = 0; i < n; i ++) {
+            printf("%d,", a[i] < P >> 1 ? a[i] : a[i] - P);
+        }
+        printf("}%s", suffix);
+    }
+
     const int* get_ntt_rev(int n) {
         static int rev_[MAX_N << 1];
         static int* rev[32];
@@ -186,18 +195,19 @@ namespace PolyNTT {
         int n = a.size() + 1;
         a.resize(n);
         int* inv = get_multi_inv(n);
-        for (int i = 1; i < n; i ++) {
+        for (int i = n - 1; i >= 1; i --) {
             a[i] = 1ll * a[i - 1] * inv[i] % P;
         }
         a[0] = 0;
     }
 
-    void ln(const Poly &a, Poly &b, int n) {    //B = ln(A) mod x^n
+    void ln(const Poly &a, Poly &b, int n) {    //B = ln(A) mod x^n, 需要确保 n = 1 << k
         static Poly a1;
         a1 = Poly(a.begin(), a.begin() + min((int) a.size(), n));
         deriv(a1);
-        inv(a1, b, n);
+        inv(a, b, n);
         multi_eq(b, a1);
+        b.resize(n);
         integ(b);
         b.resize(n);
     }
@@ -207,7 +217,8 @@ namespace PolyNTT {
         if (n == 1) {
             b = Poly(1, 1);
         } else {
-            inv(b, b1, n);
+            exp(a, b, n >> 1);
+            ln(b, b1, n);
             for (int i = 0; i < n; i ++) {
                 register int t = a[i] - b1[i];
                 b1[i] = t + (t < 0 ? P : 0);
@@ -222,8 +233,8 @@ namespace PolyNTT {
         static Poly a1, a2;
         int a0 = 0;
         for (; a0 < (int) a.size() && a[a0] == 0; a0 ++);
-        a1 = Poly(a.begin() + a0, a.end());
         int nn = upto2(n - a0 * k + 1);
+        a1 = Poly(a.begin() + a0, a.end());
         ln(a1, a2, nn);
         for (int i = 0; i < nn; i ++) {
             a2[i] = 1ll * a2[i] * k % P;
@@ -238,14 +249,17 @@ int main() {
     static int N, K, n;
     static Poly a1, a2;
     scanf("%d%d", &N, &K);
-    n = PolyNTT::upto2(N - K + 10);
+    n = PolyNTT::upto2(N - K + 4);
     a1 = Poly({1, -2, -3});
     PolyNTT::sqrt(a1, a2, n);
-    printf("!!!\n");
+    PolyNTT::print(a2, "a2\n");
     for (int i = 1; i < n; i ++) {
-        a2[i - 1] = ((i <= 2) - a2[i] + P) % P;
+        register int t = ((i <= 1) - a2[i] + P)  % P;
+        t = t & 1 ? t + P >> 1 : t >> 1;
+        a2[i - 1] = t - (t >= P ? P : 0);
     }
-    PolyNTT::power(a2, K - 1, a1, n);
+    PolyNTT::power(a2, K - 1, a1, N - K + 2);
     printf("%d\n", a1[N - K + 1]);
+    fprintf(stderr, "clock=%d\n", clock());
     return 0;
 }
