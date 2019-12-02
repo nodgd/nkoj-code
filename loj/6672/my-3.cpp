@@ -262,6 +262,7 @@ int main() {
         a2[i - 1] = t - (t >= P ? P : 0);
     }
     PolyNTT::power(a2, K - 1, a1, N - K + 2);
+    PolyNTT::print(a1, "\n");
     printf("%d\n", a1[N - K + 1]);
     fprintf(stderr, "clock=%d\n", clock());
     return 0;

@@ -285,6 +285,9 @@ namespace Gause {
                 m[k][i] = 0;
             }
         }
+        for (int i = 0; i < M; i ++) {
+            printf("p[%d]=%d\n", i, p[i] < P >> 1 ? p[i] : p[i] - P);
+        }
     }
 
     void init(int K) {
