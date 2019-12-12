@@ -48,9 +48,12 @@ int main() {
         }
     }
     printf("%d\n", S);
-    for (int a = 1; a <= N; a ++) {
+    for (int a = 1, k; a <= N; a ++) {
         if (s[a]) {
-            printf("%d ", a);
+            if (k ++) {
+                printf(" ");
+            }
+            printf("%d", a);
         }
     }
     printf("\n");

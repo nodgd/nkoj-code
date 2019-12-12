@@ -1,4 +1,6 @@
-#include <bits/stdc++.h>
+#include <iostream>
+#include <fstream>
+#include <string>
 
 using namespace std;
 
@@ -6,7 +8,7 @@ int main() {
     static string word[15] = {
         "零", "一", "二", "三", "四", 
         "五", "六", "七", "八", "九",
-        "十","百"
+        "十", "百"
     };
     static string tab[200];
     for (int i = 0; i < 200; i ++) {
@@ -32,13 +34,18 @@ int main() {
     }
 
     ifstream fin("INPUT.TXT");
-    string A, B, C;
-    int a, b, c;
-    fin >> A >> B;
-    for (a = 0; a < 200 && A != tab[a]; a ++);
-    for (b = 0; b < 200 && B != tab[b]; b ++);
     ifstream fout("OUTPUT.TXT");
-    fout >> C;
-    cout << (int)(tab[a + b] == C) << endl;
+    string A, B, C;
+    int T, a, b, c, res = 1;
+    fin >> T;
+    while (T --) {
+        fin >> A >> B;
+        for (a = 0; a < 100 && A != tab[a]; a ++);
+        for (b = 0; b < 100 && B != tab[b]; b ++);
+		string AB = a < 100 && b < 100 ? tab[a + b] : "Orz!";
+        fout >> C;
+        res &= (int)(AB == C);
+    }
+    cout << res;
     return 0;
 }

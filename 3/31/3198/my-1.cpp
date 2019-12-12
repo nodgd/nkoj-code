@@ -6,7 +6,7 @@ int main() {
     static string word[15] = {
         "零", "一", "二", "三", "四", 
         "五", "六", "七", "八", "九",
-        "十","百"
+        "十", "百"
     };
     static string tab[200];
     for (int i = 0; i < 200; i ++) {
@@ -31,11 +31,19 @@ int main() {
         }
     }
 
-    string A, B;
-    int a, b;
-    cin >> A >> B;
-    for (a = 0; a < 200 && A != tab[a]; a ++);
-    for (b = 0; b < 200 && B != tab[b]; b ++);
-    cout << tab[a + b] << endl;
+    int T;
+    scanf("%d", &T);
+    while (T --) {
+        string A, B;
+        int a, b;
+        cin >> A >> B;
+        for (a = 0; a < 100 && A != tab[a]; a ++);
+        for (b = 0; b < 100 && B != tab[b]; b ++);
+        if (a >= 100 || b >= 100) {
+            cout << "Orz!" << endl;
+        } else {
+            cout << tab[a + b] << endl;
+        }
+    }
     return 0;
 }

@@ -1158,18 +1158,20 @@ namespace O4{
 
 namespace O5 {
     //最长链
-    void dp(int u) {
-        f[u][0] = -999999999;
-        f[u][1] = -999999999;
-        for (/*儿子v,边长w*/) {
-            dp(v);
-            f[u][1] = max(f[u][1], f[u][0] + f[v][0] + w);
-            f[u][1] = max(f[v][1]);
-            f[u][0] = max(f[u][0], f[v][0] + w);
-        }
-    }
+    // void dp(int u) {
+    //     f[u][0] = -999999999;
+    //     f[u][1] = -999999999;
+    //     for (/*儿子v,边长w*/) {
+    //         dp(v);
+    //         f[u][1] = max(f[u][1], f[u][0] + f[v][0] + w);
+    //         f[u][1] = max(f[v][1]);
+    //         f[u][0] = max(f[u][0], f[v][0] + w);
+    //     }
+    // }
     int main() {
         //简化版问题
+        static int a[100];
+        int m = 20;
         int ans = -999999999;
         for (int i = 1, max_a = -999999999; i <= m; i ++) {
             ans = max(ans, a[i] + max_a);
@@ -1177,29 +1179,126 @@ namespace O5 {
         }
         cout << ans << endl;
 
-
+        return 0;
     }
 }
 
-namespace O6 {
-    //铁路长度
-    void dp(int u) {
-        f[u][0] = 0;
-        int x = -999999999, y = -999999999;
-        for (/* 儿子v,边长w */) {
-            dp(v);
-            int f01 = max(f[v][0], f[v][1]);
-            int f12 = max(f[v][1], f[v][2]);
-            f[u][0] += f12;
-            int t = f01 + w - f12;
-            if (t > x) y = x, x = t;
-            else if (t > y) y = t;
+// namespace O6 {
+//     //铁路长度
+//     void dp(int u) {
+//         f[u][0] = 0;
+//         int x = -999999999, y = -999999999;
+//         for (/* 儿子v,边长w */) {
+//             dp(v);
+//             int f01 = max(f[v][0], f[v][1]);
+//             int f12 = max(f[v][1], f[v][2]);
+//             f[u][0] += f12;
+//             int t = f01 + w - f12;
+//             if (t > x) y = x, x = t;
+//             else if (t > y) y = t;
+//         }
+//         f[u][1] = f[u][0] + x;
+//         f[u][2] = f[u][0] + x + y;
+//     }
+// }
+
+namespace P1 {
+    //扩展欧几里得
+    int exgcd(int a, int b, int &x, int &y) {
+        if (b == 0) {
+            x = 1;
+            y = 0;
+            return a;
+        } else {
+            int d = exgcd(b, a % b, y, x);
+            y -= a / b * x;
+            return d;
         }
-        f[u][1] = f[u][0] + x;
-        f[u][2] = f[u][0] + x + y;
+    }
+
+    int get_inverse(int a, int m) {
+        int x, y, d;
+        d = exgcd(a, m, x, y);
+        if (d != 1) {
+            return 0;               //没有逆元
+        } else {
+            return (x + m) % m;     //非负的逆元
+        }
+    }
+
+    int main() {
+        srand(time(0));
+        int a, b, x, y;
+        for (int i = 1; i <= 1000; i ++) {
+            a = rand() % 100 + 1;
+            b = rand() % 100 + 1;
+            int d = exgcd(a, b, x, y);
+            printf("a = %5d  ", a);
+            printf("b = %5d  ", b);
+            printf("x = %5d  ", x);
+            printf("y = %5d  ", y);
+            printf("ax + by = %5d\n", a * x + b * y);
+            assert(x < b / d);
+        }
+        return 0;
+    }
+}
+
+namespace P2 {
+    //分解质因数
+    void decom(int n) {
+        for (int i = 2; i * i <= n; i ++) {
+            if (n % i == 0) {
+                printf("%d ", i);
+                for (; n % i == 0; n /= i);
+            }
+        }
+        if (n > 1) {
+            printf("%d ", n);
+        }
+    }
+
+    //计算欧拉函数
+    int get_phi(int n) {
+        int phi = n;
+        for (int i = 2; i * i <= n; i ++) {
+            if (n % i == 0) {
+                phi = phi / i * (i - 1);
+                for (; n % i == 0; n /= i);
+            }
+        }
+        if (n > 1) {
+            phi = phi / n * (n - 1);
+        }
+        return phi;
+    }
+
+    int main() {
+        for (int i = 1; i <= 10; i ++) {
+            int f = get_phi(i);
+            printf("phi(%d)=%d\n", i, f);
+        }
+        return 0;
+    }
+}
+
+namespace P3 {
+    //线性求逆
+    const int MAX_N = 1000000 + 5;
+    int inv[MAX_N];
+    void init_inverse(int n, int p) {
+        inv[1] = 1;
+        for (int i = 2; i <= n; i ++) {
+            inv[i] = 1ll * (p - p / i) * inv[p % i] % p;
+        }
+    }
+
+    int main() {
+        init_inverse(10, 233);
+        return 0;
     }
 }
 
 int main() {
-    N3::main();
+    P2::main();
 }
