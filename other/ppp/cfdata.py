@@ -13,6 +13,8 @@ data_ans = pattern_ans.findall(doc)
 
 os.system('rm -rf data*')
 os.system('mkdir data')
+fi = open('data/data.all.in', 'w')
+fo = open('data/data.all.out', 'w')
 for k in range(1, len(data_in)):
     i = data_in[k][37:-12]
     a = data_ans[k][38:-12]
@@ -27,3 +29,5 @@ for k in range(1, len(data_in)):
     f.write(a)
     f.close()
 
+    fi.write(i)
+    fo.write(a)
