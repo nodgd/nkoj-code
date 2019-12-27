@@ -1299,6 +1299,143 @@ namespace P3 {
     }
 }
 
+namespace P4 {
+    //组合数递推打表
+    int C[1005][1005];
+    void init_comb(int N, int P) {
+        for (int n = 0; n <= N; n ++) {
+            C[n][0] = 1;
+            for (int k = 1; k <= n; k ++) {
+                C[n][k] = (C[n - 1][k - 1] + C[n - 1][k]) % P;
+            }
+        }
+    }
+}
+
+namespace P5 {
+    //组合数阶乘逆元打表
+    int P, inv[1000005], fac[1000005], ifac[1000005];
+    void init_comb(int N) {
+        fac[0] = fac[1] = inv[1] = ifac[0] = ifac[1] = 1;
+        for (int i = 2; i <= N; i ++) {
+            inv[i] = 1ll * (P - P / i) * inv[P % i] % P;
+            fac[i] = 1ll * fac[i - 1] * i % P;
+            ifac[i] = 1ll * ifac[i - 1] * inv[i] % P;
+        }
+    }
+    int get_comb(int n, int k) {
+        return 1ll * fac[n] * ifac[k] % P * ifac[n - k] % P;
+    }
+}
+
+namespace P6 {
+    //卢卡斯 + 组合数阶乘逆元打表
+    int P, inv[1000005], fac[1000005], ifac[1000005];
+    void init_comb() {
+        int N = P - 1;
+        fac[0] = fac[1] = inv[1] = ifac[0] = ifac[1] = 1;
+        for (int i = 2; i <= N; i ++) {
+            inv[i] = 1ll * (P - P / i) * inv[P % i] % P;
+            fac[i] = 1ll * fac[i - 1] * i % P;
+            ifac[i] = 1ll * ifac[i - 1] * inv[i] % P;
+        }
+    }
+    int get_comb(int n, int k) {
+        return 1ll * fac[n] * ifac[k] % P * ifac[n - k] % P;
+    }
+    int get_comb_lucas(long long n, long long k) {
+        if (n < k || n < 0 || k < 0) {
+            return 0;
+        } else if (n < P) {
+            return get_comb(n, k);
+        } else {
+            return 1ll * get_comb_lucas(n / P, k / P) 
+                * get_comb(n % P, k % P);
+        }
+    }
+}
+
+namespace Q1 {
+    const int MAX_SEG = 100000;
+    int total_node;
+    struct SegmentNode {
+        int max, son[2];
+        int cnt;
+    };
+    SegmentNode node[MAX_SEG];
+#ifdef Q1
+    //动态构建的线段树
+    void modify(int &i, ...) {
+        i = i ? i : ++ total_node;
+        //初始化node[i]
+        //线段树基本操作
+    }
+#else
+    //可持久化线段树
+    void modify(int &i, ...) {
+        node[++ total_node] = node[i];  //新建节点，复制节点信息
+        i = total_node;                 //修改父亲节点记的儿子编号，父亲一定是刚刚新建的
+        //线段树基本操作
+    }
+#endif
+
+
+    const int MAX_VALUE = 100;
+
+    //线段树查询第k大
+    int segment_tree_query_kth(int i, int l, int r, int k) {
+        if (l == r) {
+            return l;
+        }
+        int mid = l + r >> 1;
+        int r_cnt = node[node[i].son[1]].cnt;
+        if (k <= r_cnt) {
+            return segment_tree_query_kth(node[i].son[1], mid + 1, r, k);
+        } else {
+            return segment_tree_query_kth(node[i].son[0], l, mid, k - r_cnt);
+        }
+    }
+
+    //线段树查询第k大·非递归
+    int segment_tree_query_kth(int i, int k) {
+        int l = 1, r = MAX_VALUE;
+        while (l < r) {
+            int mid = l + r >> 1;
+            int r_cnt = node[node[i].son[1]].cnt;
+            if (k <= r_cnt) {
+                i = node[i].son[1];
+                l = mid + 1;
+            } else {
+                i = node[i].son[0];
+                r = mid;
+                k -= r_cnt;
+            }
+        }
+        return l;
+    }
+
+    //线段树相减的查询
+    int segment_tree_query_kth(int iL, int iR, int k) {
+        int l = 1, r = MAX_VALUE;
+        while (l < r) {
+            int mid = l + r >> 1;
+            int r_cnt = node[node[iR].son[1]].cnt -
+                        node[node[iL].son[1]].cnt;
+            if (k <= r_cnt) {
+                iL = node[iL].son[1];
+                iR = node[iR].son[1];
+                l = mid + 1;
+            } else {
+                iL = node[iL].son[0];
+                iR = node[iR].son[0];
+                r = mid;
+                k -= r_cnt;
+            }
+        }
+        return l;
+    }
+}
+
 int main() {
     P2::main();
 }
