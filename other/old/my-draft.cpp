@@ -1436,6 +1436,42 @@ namespace Q1 {
     }
 }
 
+namespace Q2 {
+
+    int exgcd(int a, int b, int &x, int &y) {
+        if (b == 0) {
+            x = 1;
+            y = 0;
+            return a;
+        } else {
+            int d = exgcd(b, a % b, y, x);
+            y -= a / b * x;
+            return d;
+        }
+    }
+    //中国剩余定理
+    int CRT(int k, int b[], int c[]) {
+        int B = 1, a = 0;
+        for (int i = 1; i <= k; i ++) B *= b[i];
+        for (int i = 1; i <= k; i ++) {
+            int Bi = B / b[i], x, y;
+            exgcd(Bi, b[i], x, y);
+            x = (x + b[i]) % b[i];
+            int ai = Bi * x * c[i];
+            a = (a + ai) % B;
+        }
+        return a;
+    }
+
+    int main() {
+        int b[10] = {0, 3, 5, 7};
+        int c[10] = {0, 2, 3, 2};
+        int a = CRT(3, b, c);
+        printf("%d\n", a);
+        return 0;
+    }
+}
+
 int main() {
-    P2::main();
+    Q2::main();
 }
