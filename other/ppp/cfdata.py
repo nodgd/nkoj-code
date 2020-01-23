@@ -22,6 +22,8 @@ for k in range(1, len(data_in)):
     # print("ans = ", data_ans[k])
     # print("i = ", i)
     # print("a = ", a)
+    if len(re.findall('\.\.\.', i)):
+        continue
     f = open('data/data%d.in' % (k, ), 'w')
     f.write(i)
     f.close()

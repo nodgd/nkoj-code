@@ -30,6 +30,22 @@ namespace A1 {
         printf("%d\n", ans);
         return 0;
     }
+
+    int main2() {
+        int a, b;
+        cin >> a >> b;
+        a = abs(a);
+        b = abs(b);
+        cout << min(a, b);
+        return 0;
+    }
+
+    int main3() {
+        int a, b;
+        cin >> a >> b;
+        cout << min(abs(a), abs(b));
+        return 0;
+    }
 }
 
 namespace A2 {
@@ -54,6 +70,17 @@ namespace A2 {
         printf("%d\n", f[1][1]);
         return 0;
     }
+
+
+    void func(int a, int b, int c) {
+        cout << a << b << c << endl;
+    }
+    int main2() {
+        int x = 5;
+        func(x ++, ++ x, x ++);
+        return 0;
+    }
+
 }
 
 namespace A3 {
@@ -1472,6 +1499,60 @@ namespace Q2 {
     }
 }
 
+namespace R1 {
+    //DFS序 苹果树
+    const int MAX_N = 100000 + 5;
+    int ey[MAX_N << 1], enext[MAX_N << 1], elast[MAX_N];
+    int N, M, dfi[MAX_N][2], dfi_;
+    int a[MAX_N], c[MAX_N];
+
+    void dfs(int u, int fa) {
+        dfi[u][0] = ++ dfi_;
+        for (int j = elast[u]; j; j = enext[j]) {
+            if (ey[j] != fa) {
+                dfs(ey[j], u);
+            }
+        }
+        dfi[u][1] = dfi_;
+    }
+
+    void modify(int u) {
+        int t = (a[u] ^ 1) - a[u];
+        for (int j = dfi[u][0]; j <= N; j += j & -j) {
+            c[j] ++;
+        }
+        a[u] ^= 1;
+    }
+
+    int query(int u) {
+        int res = 0;
+        for (int j = dfi[u][1]; j >= 1; j -= j & -j) {
+            res += c[j];
+        }
+        for (int j = dfi[u][0] - 1; j >= 1; j -= j & -j) {
+            res -= c[j];
+        }
+        return res;
+    }
+
+    int main() {
+        scanf("%d", &N);
+        for (int i = 1, j = 1; i < N; i ++) {
+            int x, y;
+            scanf("%d%d", &x, &y);
+            ey[j] = y;
+            enext[j] = elast[x];
+            elast[x] = j ++;
+            ey[j] = x;
+            enext[j] = elast[y];
+            elast[y] = j ++;
+        }
+        dfs(1, 0);
+        return 0;
+    }
+}
+
 int main() {
+    A2::main2();
     Q2::main();
 }
