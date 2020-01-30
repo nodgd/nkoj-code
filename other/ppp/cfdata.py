@@ -24,6 +24,10 @@ for k in range(1, len(data_in)):
     # print("a = ", a)
     if len(re.findall('\.\.\.', i)):
         continue
+    if i[-1] != '\n':
+        i = i + '\n'
+    if a[-1] != '\n':
+        a = a + '\n'
     f = open('data/data%d.in' % (k, ), 'w')
     f.write(i)
     f.close()
