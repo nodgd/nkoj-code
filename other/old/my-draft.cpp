@@ -108,6 +108,57 @@ namespace A3 {
     }
 }
 
+namespace A4 {
+    //斐波那契
+    //递归+记忆化
+    int f[100];
+    int fib(int n) {
+        if (n <= 2) return 1;
+        if (f[n]) return f[n];
+        return f[n] = fib(n - 1) + fib(n - 2);
+    }
+}
+
+namespace A5 {
+    //斐波那契
+    //递推
+    int f[100];
+    void init_fib() {
+        f[1] = f[2] = 1;
+        for (int i = 3; i < 100; i ++) {
+            f[i] = f[i - 1] + f[i - 2];
+        }
+    }
+}
+
+namespace A6 {
+    //何老板爬楼梯
+    //递归+记忆化
+    int ans[100];
+    int climb(int n) {
+        if (n < 0) return 0;
+        if (n <= 1) return 1;
+        if (ans[n]) return ans[n];
+        return ans[n] = climb(n - 1) + climb(n - 2) + climb(n - 3) + climb(n - 4);
+    }
+}
+
+namespace A7 {
+    //何老板爬楼梯
+    //递推
+    int ans[100];
+    int climb(int n) {
+        ans[0] = 1;
+        ans[1] = 1;
+        ans[2] = 2;
+        ans[3] = 4;
+        for (int i = 4; i <= n; i ++) {
+            ans[i] = ans[i - 1] + ans[i - 2] + ans[i - 3] + ans[i - 4];
+        }
+        return ans[n];
+    }
+}
+
 namespace B1 {
     //最大连续和
     const int MAX_N = 100000 + 5;
