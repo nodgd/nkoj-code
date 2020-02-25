@@ -159,6 +159,116 @@ namespace A7 {
     }
 }
 
+namespace A8 {
+    //数组归并
+    int n1, a[100], n2, b[100], n3, c[200];
+    void merge() {
+        for (int i = 1, j = 1, k = 1; i <= n1 || j <= n2; ) {
+            if (i <= n1 && (j > n2 || a[i] <= a[j])) {
+                c[k ++] = a[i ++];
+            } else {
+                c[k ++] = b[j ++];
+            }
+        }
+        n3 = n1 + n2;
+    }
+
+    int n = 0, m = 0;
+    void merge_() {
+        for (int i = 1, j = 1, k = 1; i <= n || j <= m; ) {  
+            // a数组有数据 && ( b数组空了 || a[i]小 )
+            if (i <= n && (j > m || a[i] <= b[j])) {
+                c[k ++] = a[i ++];
+            } else {
+                c[k ++] = b[j ++];
+            }
+        }
+    }
+
+    int aa[1000];   //临时数组
+    void merge_sort(int l, int r) {
+        if (l == r) {
+            return;
+        }
+        int mid = (l + r) / 2;
+        merge_sort(l, mid);
+        merge_sort(mid + 1, r);
+        //a[l .. mid]  和  a[mid + 1 .. r] 归并到 aa[l .. r]
+        for (int i = l, j = mid + 1, k = l; i <= mid || j <= r; ) {
+            //前一段有数据 && ( 后一段空了 || a[i]小 )
+            if (i <= mid && (j > r || a[i] <= a[j])) {
+                aa[k ++] = a[i ++];
+            } else {
+                aa[k ++] = a[j ++];
+            }
+        }
+        //还要把数据复制回去
+        for (int i = l; i <= r; i ++) {
+            a[i] = aa[i];
+        }
+    }
+
+
+    void merge_sort(int l, int r) {
+        if (l == r) {
+            return;
+        }
+
+        //递归的排序
+        int mid = (l + r) / 2;
+        merge_sort(l, mid);
+        merge_sort(mid + 1, r);
+
+        //数组归并
+        for (int i = l, j = mid + 1, k = l; i <= mid || j <= r;) {
+            if (i <= mid && (j > r || a[i] <= a[j])) {
+                c[k ++] = a[i ++];
+            } else {
+                c[k ++] = b[j ++];
+            }
+        }
+        //复制回到a数组
+        for (int i = l; i <= r; i ++) {
+            a[i] = c[i];
+        }
+    }
+
+    //勇者斗恶龙
+    int main() {
+        int ans = 0;
+        for (int i = 1, j = 1; i <= n; i ++) {
+            for (; j <= m && a[i] > b[j]; j ++);
+            if (j > m) {
+                printf("No\n");
+            } else {
+                ans += b[j ++];
+            }
+        }
+        printf("%d\n", ans);
+    }
+
+    long long ans = 0;
+    void merge_sort(int l, int r) {
+        if (l == r) {
+            return;
+        }
+        int mid = l + r >> 1;
+        merge_sort(l, mid);
+        merge_sort(mid + 1, r);
+        for (int i = l, j = mid + 1, k = l; i <= mid || j <= r; ) {
+            if (i <= mid && (j > r || a[i] <= a[j])) {
+                ans += j - mid - 1;
+                aa[k ++] = a[i ++];
+            } else {
+                aa[k ++] = a[j ++];
+            }
+        }
+        for (int i = l; i <= r; i ++) {
+            a[i] = aa[i];
+        }
+    }
+}
+
 namespace B1 {
     //最大连续和
     const int MAX_N = 100000 + 5;
