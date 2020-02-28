@@ -24,9 +24,9 @@ int main() {
         srand(x);
         for (int i = 1; i < 1e9; i += rand());
     }
-    freopen("data/data2.in", "w", stdout);
-    int N = 30;
-    int M = 60;
+    freopen("datax.in", "w", stdout);
+    int N = 5000;
+    int M = 500000;
     printf("%d %d\n", N, M);
     for (int i = 1; i <= N; i ++) {
         int a = rand() % 1000 + 1;

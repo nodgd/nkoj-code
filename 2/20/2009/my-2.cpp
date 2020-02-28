@@ -197,7 +197,7 @@ int main() {
     solve_min_level();
     solve_lexorder();
     for (int i = 1; i <= N; i ++) {
-        printf("%d%c", fath[i] - 1, i < N ? ' ' : '\n');
+        printf("%d ", fath[i] - 1, i < N ? ' ' : '\n');
     }
     fprintf(stderr, "clock=%d\n", clock());
     return 0;
