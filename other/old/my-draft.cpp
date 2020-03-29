@@ -209,15 +209,15 @@ namespace A8 {
     }
 
 
-    void merge_sort(int l, int r) {
+    void merge_sort1(int l, int r) {
         if (l == r) {
             return;
         }
 
         //递归的排序
         int mid = (l + r) / 2;
-        merge_sort(l, mid);
-        merge_sort(mid + 1, r);
+        merge_sort1(l, mid);
+        merge_sort1(mid + 1, r);
 
         //数组归并
         for (int i = l, j = mid + 1, k = l; i <= mid || j <= r;) {
@@ -245,16 +245,17 @@ namespace A8 {
             }
         }
         printf("%d\n", ans);
+        return 0;
     }
 
     long long ans = 0;
-    void merge_sort(int l, int r) {
+    void merge_sort2(int l, int r) {
         if (l == r) {
             return;
         }
         int mid = l + r >> 1;
-        merge_sort(l, mid);
-        merge_sort(mid + 1, r);
+        merge_sort2(l, mid);
+        merge_sort2(mid + 1, r);
         for (int i = l, j = mid + 1, k = l; i <= mid || j <= r; ) {
             if (i <= mid && (j > r || a[i] <= a[j])) {
                 ans += j - mid - 1;
@@ -1713,7 +1714,126 @@ namespace R1 {
     }
 }
 
+namespace S1 {
+    //矩阵乘法常数优化
+    int n = 1000, p = 1000, m = 1000;
+    int a[1005][1005], b[1005][1005], c[1005][1005];    //二维数组存储矩阵
+    void matmul_0() {
+        int st_time = clock();  //记录起始时间
+        for (int i = 1; i <= n; i ++) {
+            for (int j = 1; j <= m; j ++) {
+                c[i][j] = 0;
+                for (int k = 1; k <= p; k ++) {
+                    c[i][j] += a[i][k] * b[k][j];
+                }
+            }
+        }
+        int en_time = clock();  //记录结束时间
+        printf("matmul_0 clock=%d\n", en_time - st_time);
+    }
+    void matmul_1() {
+        int st_time = clock();  //记录起始时间
+        for (int i = 1; i <= n; i ++) {
+            for (int j = 1; j <= n; j ++) {
+                c[i][j] = 0;
+            }
+        }
+        for (int i = 1; i <= n; i ++) {
+            for (int k = 1; k <= p; k ++) {
+                register int aik = a[i][k];
+                register int* cij = c[i] + 1;
+                register int* c_end = c[i] + m + 1;
+                register int* bkj = b[k] + 1;
+                for (; cij != c_end; ++ cij, ++ bkj) {
+                    *cij += aik * *bkj;
+                }
+            }
+        }
+        int en_time = clock();  //记录结束时间
+        printf("matmul_1 clock=%d\n", en_time - st_time);
+    }
+    void init() {
+        for (int i = 1; i <= n; i ++) {
+            for (int j = 1; j <= p; j ++) {
+                a[i][j] = rand() << 15 | rand();
+            }
+        }
+        for (int i = 1; i <= p; i ++) {
+            for (int j = 1; j <= m; j ++) {
+                b[i][j] = rand() << 15 | rand();
+            }
+        }
+    }
+    int main() {
+        init();
+        matmul_0();
+        return 0;
+    }
+}
+
+namespace S2 {
+    //矩阵乘法-斐波那契
+    const int P = 1000000007;
+    const int K = 2;
+    struct Matrix {
+        int x[K][K];
+        void operator *= (const Matrix &b) {
+            static int y[K][K];
+            for (int i = 0; i < K; i ++) {
+                for (int j = 0; j < K; j ++) {
+                    y[i][j] = 0;
+                    for (int k = 0; k < K; k ++) {
+                        y[i][j] = (y[i][j] + x[i][k] * b.x[k][j]) % P;
+                    }
+                }
+            }
+            memcpy(x, y, sizeof(x));
+        }
+    };
+
+    Matrix matrix_power(Matrix a, int b) {      //矩阵A的b次方
+        Matrix c = (Matrix) {1, 0, 0, 1};       //初值为单位矩阵
+        while (b) {
+            if (b & 1) {
+                c *= a;
+            }
+            a *= a;
+            b >>= 1;
+        }
+        return c;
+    }
+    int main() {
+        Matrix a = (Matrix) {1, 1, 1, 0};       //初值为转移矩阵
+        return 0;
+    }
+}
+
+namespace T1 {
+    //左偏树
+
+    struct LeftistNode {
+        int v, d, ls, rs;
+    } node[100005];
+    //node[0]表示空节点
+
+    //小根左偏树
+    int leftist_merge(int a, int b) {
+        if (!a || !b) {
+            return a | b;   //如果a,b有一个是空树，返回另外一个
+        }
+        if (node[a].v > node[b].v) {
+            swap(a, b);     //让a是node[a],node[b]中权值较小的一个，即合并后的根节点
+        }
+        node[a].rs = leftist_merge(node[a].rs, b);  //递归合并，合并结果作为a的新右儿子
+        if (node[node[a].ls].d < node[node[a].rs].d) {
+            swap(node[a].ls, node[a].rs);   //左儿子距离较小就交换左右儿子
+        }
+        node[a].d = node[node[a].rs].d + 1; //重新计算a的距离
+        return a;
+    }
+}
+
 int main() {
-    A2::main2();
-    Q2::main();
+    S1::main();
+    return 0;
 }
