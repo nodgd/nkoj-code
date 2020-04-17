@@ -74,7 +74,7 @@ int main() {
     }
     sort(a + 1, a + 1 + N);
     int ans = 0;
-    for (int i = 1; i <= N; i ++) {
+    for (int i = 2; i <= N; i ++) {
         if (a[i] <= a[i - 1]) {
             ans += a[i - 1] + 1 - a[i];
             a[i] = a[i - 1] + 1;
