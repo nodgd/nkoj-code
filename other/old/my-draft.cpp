@@ -209,15 +209,15 @@ namespace A8 {
     }
 
 
-    void merge_sort(int l, int r) {
+    void merge_sort2(int l, int r) {
         if (l == r) {
             return;
         }
 
         //递归的排序
         int mid = (l + r) / 2;
-        merge_sort(l, mid);
-        merge_sort(mid + 1, r);
+        merge_sort2(l, mid);
+        merge_sort2(mid + 1, r);
 
         //数组归并
         for (int i = l, j = mid + 1, k = l; i <= mid || j <= r;) {
@@ -245,16 +245,17 @@ namespace A8 {
             }
         }
         printf("%d\n", ans);
+        return 0;
     }
 
     long long ans = 0;
-    void merge_sort(int l, int r) {
+    void merge_sort3(int l, int r) {
         if (l == r) {
             return;
         }
         int mid = l + r >> 1;
-        merge_sort(l, mid);
-        merge_sort(mid + 1, r);
+        merge_sort3(l, mid);
+        merge_sort3(mid + 1, r);
         for (int i = l, j = mid + 1, k = l; i <= mid || j <= r; ) {
             if (i <= mid && (j > r || a[i] <= a[j])) {
                 ans += j - mid - 1;
@@ -1713,7 +1714,84 @@ namespace R1 {
     }
 }
 
+namespace R2 {
+    //KD树 K-D Tree
+
+    const int MAX_N = 1000000 + 5;
+
+    struct Point { 
+        int x[2];       //平面的点，x[0]是x，x[1]是y
+    } p[MAX_N];
+    int D;              //D是用来给nth_element取中位数用的全局变量，=0或1，表示维度
+    bool operator < (const Point &a, const Point &b) {
+        return a.x[D] < b.x[D];
+    }
+
+    struct KDNode {
+        Point p;        //切分点
+        Point ld, ru;   //子树矩形范围的下限(左下顶点)、上限(右上顶点)
+        int d;          //=0或者1，表示切分的维度
+    } node[MAX_N];
+    void update_range(int i, int j) {       //用儿子节点j的范围更新当前节点i的范围
+        #define umin(a, b) ((a) = (a) > (b) ? (b) : (a))
+        #define umax(a, b) ((a) = (a) < (b) ? (b) : (a))
+        umin(node[i].ld.x[0], node[j].ld.x[0]);    //x轴下限
+        umin(node[i].ld.x[1], node[j].ld.x[1]);    //y轴下限
+        umax(node[i].ru.x[0], node[j].ru.x[0]);    //x轴上限
+        umax(node[i].ru.x[1], node[j].ru.x[1]);    //y轴上限
+    }
+
+    int build_tree(int l, int r, int d) {
+        //找中位数
+        int i = l + r >> 1;
+        D = d;
+        nth_element(p + l, p + i, p + r + 1);
+        //记录切分点、维度、范围
+        node[i].p = node[i].ld = node[i].ru = p[i];
+        node[i].d = d;
+        //构建子树，更新范围
+        if (l < i) update_range(i, build_tree(l, i - 1, !d));
+        if (i < r) update_range(i, build_tree(i + 1, r, !d));
+        return i;
+    }
+
+
+    int get_dis(Point a, Point b) {
+        return (a.x[0] - b.x[0]) * (a.x[0] - b.x[0]) + (a.x[1] - b.x[1]) * (a.x[1] * b.x[1]);
+    }
+    //欧几里得、最近距离^2
+    int get_dis_Euclid_min(Point ld, Point ru, Point q) {
+        int dx = max(max(ld.x[0] - q.x[0], q.x[0] - ru.x[0]), 0);
+        int dy = max(max(ld.x[1] - q.x[1], q.x[1] - ru.x[1]), 0);
+        return dx * dx + dy * dy;
+    }
+
+    //查询欧几里得最近
+    int ans;
+    void query_nearest(int l, int r, Point q) {
+        if (l > r) return;
+        int i = l + r >> 1;
+        if (get_dis_Euclid_min(node[i].ld, node[i].ru, q) >= ans) return;
+        umin(ans, get_dis(node[i].p, q));
+        int d = node[i].d;
+        if (node[i].p.x[d] > q.x[d]) {
+            query_nearest(l, i - 1, q);
+            query_nearest(i + 1, r, q);
+        } else {
+            query_nearest(i + 1, r, q);
+            query_nearest(l, i - 1, q);
+        }
+    }
+
+
+
+    void main() {
+        int N, root;
+        //读入p[1~N]
+        root = build_tree(1, N, 0);
+        //...
+    }
+}
+
 int main() {
-    A2::main2();
-    Q2::main();
 }
