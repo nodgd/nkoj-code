@@ -1793,5 +1793,102 @@ namespace R2 {
     }
 }
 
+namespace S1 {
+    /* CDQ分治 */
+    namespace S1_1 {
+        //二维偏序 - 归并排序
+        struct Node {
+            int a, b, f;
+        } p[100005], p_[100005];
+        void merge_sort(int L, int R) {
+            if (L == R) {
+                return;
+            }
+            int Mid = L + R >> 1;
+            merge_sort(L, Mid);
+            merge_sort(Mid + 1, R);
+            for (int i = L, j = Mid + 1, k = L; k <= R; ) {
+                if (i <= Mid && (j > R || p[i].b <= p[j].b)) {
+                    p_[k ++] = p[i ++];
+                } else {
+                    p[j].f += i - L;    //[L,Mid]中已经选取了i-L个
+                    p_[k ++] = p[j ++];
+                }
+            }
+            for (int i = L; i <= R; i ++) {
+                p[i] = p_[i];
+            }
+        }
+    }
+
+    namespace S1_2 {
+        //二维偏序 - 树状数组
+        int N, K, b[100005], f[100005], cnt[100005];
+        int query(int x) {
+            int res = 0;
+            for (int j = x; j >= 1; j -= j & -j) {
+                res += cnt[j];
+            }
+            return res;
+        }
+        void modify(int x) {
+            for (int j = x; j <= K; j += j & -j) {
+                cnt[j] ++;
+            }
+        }
+        void solve() {
+            for (int i = 1; i <= N; i ++) {
+                f[i] = query(b[i]);
+                modify(b[i];)
+            }
+        }
+    } 
+
+    namespace S1_3 {
+        //三维偏序
+        int N, K, cnt[200005];
+        struct Point {
+            int a, b, c, f;
+        } p[100005], p_[100005];
+
+        int query(int x) {
+            int res = 0;
+            for (int j = x; j >= 1; j -= j & -j) {
+                res += cnt[j];
+            }
+            return res;
+        }
+        void modify(int x, int val) {
+            for (int j = x; j <= K; j += j & -j) {
+                cnt[j] += val;
+            }
+        }
+
+        void solve(int L, int R) {
+            if (L == R) {
+                return;
+            }
+            int Mid = L + R >> 1;
+            solve(L, Mid);
+            solve(Mid + 1, R);
+            for (int i = L, j = Mid + 1, k = L; k <= R; ) {
+                if (i <= Mid && (j > R || p[i].b <= p[j].b)) {
+                    modify(p[i].c, 1);  //从[L,Mid]中选取时，修改树状数组
+                    p_[k ++] = p[i ++];
+                } else {
+                    p[j].f += query(p[j].c);    //从[Mid+1,R]中选取时，查询树状数组
+                    p_[k ++] = p[j ++];
+                }
+            }
+            for (int i = L; i <= Mid; i ++) {   //清空树状数组，不能用memset等方式
+                modify(p[i].c, -1);
+            }
+            for (int i = L; i <= R; i ++) {
+                p[i] = p_[i];
+            }
+        }
+    }
+}
+
 int main() {
 }
