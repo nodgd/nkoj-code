@@ -85,7 +85,7 @@ void solve_task2() {
         if (a[i + 1].x - a[i].x != tmp.dx || a[i].v - a[i + 1].v != tmp.dv) {
             continue;
         }
-        printf("%d %d\n", a[i].id, a[i + 1].id);
+        printf("%d %d : (%d,%d) %d\n", a[i].id, a[i + 1].id, tmp.dx, tmp.dv, i);
         swap(a[i], a[i + 1]);
         if (i - 1 >= 1 && a[i - 1].v > a[i].v) {
             pq.push(i - 1);
