@@ -1839,7 +1839,7 @@ namespace S1 {
         void solve() {
             for (int i = 1; i <= N; i ++) {
                 f[i] = query(b[i]);
-                modify(b[i];)
+                modify(b[i]);
             }
         }
     } 
@@ -1887,6 +1887,46 @@ namespace S1 {
                 p[i] = p_[i];
             }
         }
+    }
+}
+
+namespace S2 {
+    //点分治 - 树的统计
+    namespace S2A {
+        /*
+        const int MAX_N = 1000000 + 5;
+
+        int a[MAX_N], n, ans;
+        void dfs(int x, int d) {   //遍历子树，将距离加入a数组
+            a[++ n] = d;
+            for (x 的儿子 y) {
+                dfs(y, d + 边权);
+            }
+        }
+        void counting(int u, int k) { //统计LCA(x,y)在u子树内，距离<=k的数量
+            dfs(u, 0);
+            sort(a + 1, a + 1 + n);
+            for (int i = 1, j = n; i < j; i ++) {
+                for (; j > i && a[i] + a[j] > K; j --);
+                ans += j - i;   //a[i]可以和a[i+1]..a[j]配对，共j-i个
+            }
+        }
+
+        int size[MAX_N], c;
+        void dfs_find_centroid(int u, int fa) {
+            int max_size = 0;
+            size[u] = 1;
+            for (u 的相邻点 v) {
+                if (v != fa) {
+                    dfs_find_centroid(v, u);
+                    size[u] += size[v];
+                    max_size = max(max_size, size[v]);
+                }
+            }
+            max_size = max(max_size, n - size[u]);
+            c = max_size * 2 <= n ? u : c;
+        }
+        */
     }
 }
 
