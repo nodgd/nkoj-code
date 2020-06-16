@@ -234,5 +234,6 @@ int main() {
         last_ans = max(node[1].LMR, node[1].L);
         printf("%lld\n", last_ans);
     }
+    fprintf(stderr, "clock=%d\n", clock());
     return 0;
 }

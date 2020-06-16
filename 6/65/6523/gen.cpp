@@ -5,8 +5,8 @@ using namespace std;
 int main() {
     srand(time(0));
     for(int i = 1; i < 1e9; i += rand());
-    freopen("data2.in", "w", stdout);
-    int N = 10;
+    freopen("datax.in", "w", stdout);
+    int N = 1000000;
     int M = N;
     int C = N;
     printf("%d %d\n", N, M);

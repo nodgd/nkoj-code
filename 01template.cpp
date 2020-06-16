@@ -23,6 +23,34 @@ inline int read_int() {
     }
     return flag ? -x : x;
 }
+inline int read_string(char* s) {
+    char* s0 = s;
+    for (char ch = read_char(); ch > ' '; ch = read_char()) {
+        *s ++ = ch;
+    }
+    return s - s0;
+}
+inline f64 read_f64() {
+    f64 x = 0;
+    char ch = read_char(), flag = 0;
+    while (ch != '-' && (ch < '0' || ch > '9')) {
+        ch = read_char();
+    }
+    if (ch == '-') {
+        flag = 1;
+        ch = read_char();
+    }
+    for (x = 0; ch >= '0' && ch <= '9'; ch = read_char()) {
+        x = x * 10 + (ch - '0');
+    }
+    if (ch == '.') {
+        f64 y = 0.1;
+        for (ch = read_char(); ch >= '0' && ch <= '9'; ch = read_char(), y *= 0.1) {
+            x += y * (ch - '0');
+        }
+    }
+    return flag ? -x : x;
+}
 
 char wb[BUFFER_SIZE], *wp = wb;
 inline void write_flush() {
