@@ -17,10 +17,10 @@ int main() {
         for (int i = 0; i < 1e9; i += rand());
     }
     freopen("datax.in", "w", stdout);
-    int N = 4;
-    int M = 4;
-    int Q = 4;
-    int Z = 8;
+    int N = 300000;
+    int M = 300000;
+    int Q = 300000;
+    int Z = 1 << 30;
     int K = 40;
     printf("%d %d %d\n", N, M, Q);
     for (int i = 2; i <= N; i ++) {
@@ -40,9 +40,8 @@ int main() {
         int x = (rand() << 15 | rand()) % N + 1;
         int y = (rand() << 15 | rand()) % N + 1;
         int l = (rand() << 15 | rand()) % M + 1;
-        int r = (rand() << 15 | rand()) % M + 1;
-        swap(l, l > r ? r : l);
-        r = min(r, l + K - 1);
+        int r = (rand() << 15 | rand()) % K + l;
+        r = min(r, M);
         printf("%d %d %d %d\n", x, y, l, r);
     }
     return 0;

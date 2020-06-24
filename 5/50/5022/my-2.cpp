@@ -24,24 +24,22 @@ inline int read_int() {
 }
 
 const int MAX_N = 300000 + 5;
-const int MAX_SEG = 1 << 20 | 5;
-const int K = 31;
 
-int N, M, Q, J;
+int N, M, Q, J, K;
 int ey[MAX_N << 1], ez[MAX_N << 1], enext[MAX_N << 1], elast[MAX_N];
 int xsum[MAX_N], a[MAX_N], lg2[MAX_N];
 int ql[MAX_N], qr[MAX_N], qz[MAX_N];
-vector<int> qlist[20];
+vector<int> qlist[25];
 struct Node {
-    int n, b[K];
+    int n, b[31];
     inline int query(register int x) {
-        for (register int i = 0; i < n; i ++) {
+        for (register int i = 0; i < n && x; i ++) {
             x = min(x, x ^ b[i]);
         }
         return x;
     }
     inline void push(register int x) {
-        for (register int i = 0; i < n; i ++) {
+        for (register int i = 0; i < n && x; i ++) {
             x = min(x, x ^ b[i]);
         }
         if (x) {
@@ -49,11 +47,11 @@ struct Node {
         }
     }
     inline void push(const Node &p) {
-        for (int i = 0; i < p.n; i ++) {
+        for (int i = 0; i < p.n && n < K; i ++) {
             push(p.b[i]);
         }
     }
-} f[MAX_SEG], res;
+} f[MAX_N], res;
 
 void dfs_xsum(int u, int fa) {
     for (int j = elast[u]; j; j = enext[j]) {
@@ -87,8 +85,10 @@ int main() {
         int y = read_int();
         int z = read_int();
         a[i] = z ^ xsum[x] ^ xsum[y];
+        res.push(a[i]);
     }
-    for (int i = 2; i <= N; i ++) {
+    K = res.n;
+    for (int i = 2; i <= M; i ++) {
         lg2[i] = lg2[i >> 1] + 1;
     }
     for (int i = 1; i <= Q; i ++) {
@@ -101,27 +101,21 @@ int main() {
         qlist[j].push_back(i);
         J = J < j ? j : J;
     }
-    for (int i = 1; i <= N; i ++) {
-        f[i].push(a[i]);
-    }
-    fprintf(stderr, "J=%d\n", J);
     for (int j = 0; j <= J; j ++) {
         if (j == 0) {
-            for (int i = 1; i <= N; i ++) {
+            for (int i = 1; i <= M; i ++) {
                 f[i].push(a[i]);
             }
         } else {
-            for (int i = 1; i + (1 << j) - 1 <= N; i ++) {
+            for (int i = 1; i + (1 << j) - 1 <= M; i ++) {
                 f[i].push(f[i + (1 << j - 1)]);
             }
         }
-        fprintf(stderr, "j=%d, clock=%d\n", j, clock());
         for (int i: qlist[j]) {
             res = f[ql[i]];
             res.push(f[qr[i] - (1 << j) + 1]);
             qz[i] = res.query(qz[i]);
         }
-        fprintf(stderr, "j=%d, clock=%d\n", j, clock());
     }
     for (int i = 1; i <= Q; i ++) {
         printf("%d\n", qz[i]);

@@ -33,13 +33,13 @@ int xsum[MAX_N], a[MAX_N];
 struct SegmentNode {
     int n, b[31];
     inline int query(register int x) {
-        for (register int i = 0; i < n; i ++) {
+        for (register int i = 0; i < n && x; i ++) {
             x = min(x, x ^ b[i]);
         }
         return x;
     }
     inline void push(register int x) {
-        for (register int i = 0; i < n; i ++) {
+        for (register int i = 0; i < n && x; i ++) {
             x = min(x, x ^ b[i]);
         }
         if (x) {
@@ -122,5 +122,6 @@ int main() {
         int z = res.query(xsum[x] ^ xsum[y]);
         printf("%d\n", z);
     }
+    fprintf(stderr, "clock=%d\n", clock());
     return 0;
 }
