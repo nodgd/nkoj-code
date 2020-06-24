@@ -27,6 +27,7 @@ string binary_search(const string &s) {
 }
 
 int main() {
+    ios::sync_with_stdio(false);
     cin >> N >> M;
     for (int i = 1; i <= N; i ++) {
         cin >> dict[i].second >> dict[i].first;
