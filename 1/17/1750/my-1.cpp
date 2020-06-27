@@ -68,7 +68,6 @@ int main() {
     }
     for (ny = N; ny << 1 >= N; ny = f[ny]);
     nx = (N >> 1) - ny;
-    // printf("nx=%d, ny=%d\n", nx, ny);
     NX = nx, NY = ny;
     for (i64 t; NX + NY < R; t = NX, NX += NY, NY = t);
     Count ans = solve(R, NX, NY) + solve(L - 1, NX, NY) * -1;
