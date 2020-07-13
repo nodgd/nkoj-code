@@ -818,6 +818,54 @@ namespace I3 {
     }
 }
 
+namespace I4 {
+    int n, heap[233];
+    //小根堆，向上调整
+    void shift_up(int i) {
+        int t = heap[i], j = i >> 1;
+        while (j >= 1) {
+            if (t < heap[j]) {
+                heap[i] = heap[j];
+                i = j;
+                j = i >> 1;
+            } else {
+                break;
+            }
+        }
+        heap[i] = t;
+    }
+    //小根堆，向下调整
+    void shift_down(int i) {
+        int t = heap[i], j = i << 1;
+        while (j <= n) {
+            if (j < n && heap[j] > heap[j + 1]) {
+                j ++;
+            }
+            if (t > heap[j]) {
+                heap[i] = heap[j];
+                i = j;
+                j = i << 1;
+            } else {
+                break;
+            }
+        }
+        heap[i] = t;
+    }
+    int main() {
+        //建堆
+        for (int i = n >> 1; i >= 1; i --) {
+            shift_down(i);
+        }
+        //插入666
+        heap[++ n] = 666;
+        shift_up(n);
+        //删除堆顶
+        heap[1] = heap[n --];
+        shift_down(1);
+        return 0;
+    }
+}
+
 namespace J1 {
     //并查集
     int fath[100000 + 5];
