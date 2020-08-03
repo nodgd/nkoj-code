@@ -22,8 +22,8 @@ void dfs3(int i) {
 int main() {
     srand(time(0));
     for (int i = 1; i <= 1e9; i += rand());
-    freopen("data/data10.in", "w", stdout);
-    int N = 1000000;
+    freopen("datax.in", "w", stdout);
+    int N = 13;
     N -= ~N & 1;
     for (int i = 1; i <= N; i ++) {
         int j = (rand() << 15 | rand()) % i + 1;
