@@ -30,6 +30,7 @@ inline int read_string(char* s) {
     }
     return s - s0;
 }
+typedef double f64;
 inline f64 read_f64() {
     f64 x = 0;
     char ch = read_char(), flag = 0;
