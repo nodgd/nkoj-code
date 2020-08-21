@@ -1978,5 +1978,95 @@ namespace S2 {
     }
 }
 
+namespace T1 {
+    //复习数学
+
+    //快速幂
+    int power_mod(int a, int n, int p) {
+        int res = 1;
+        a %= p;
+        for (; n; n >>= 1) {
+            if (n & 1) res = 1ll * res * a % p;
+            a = 1ll * a * a % p;
+        }
+        return res;
+    }
+    //暴力判质数
+    bool is_prime(long long n) {
+        if (n < 2 || n > 2 && ~n & 1) {
+            return false;
+        }
+        for (int i = 3; 1ll * i * i <= n; i += 2) {
+            if (n % i == 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+    namespace T1_euler {
+        const int MAX_N = 1e7 + 5;
+        //欧拉筛(线性筛)
+        bool is_prime[MAX_N];
+        int pc, p[MAX_N];
+        void init_prime(int n) {
+            for (int i = 2; i <= n; i ++) is_prime[i] = 1;
+            for (int i = 2; i <= n; i ++) {
+                if (is_prime[i]) p[++ pc] = i;
+                for (int j = 1; j <= pc && i * p[j] <= n; j ++) {
+                    is_prime[i * p[j]] = 0;
+                    if (i % p[j] == 0) break;
+                }
+            }
+        }
+    }
+    //暴力分解质因数
+    void decom(int n) {
+        for (int i = 2; i * i <= n; i ++) {
+            if (n % i == 0) {
+                printf("%d ", i);
+                for (; n % i == 0; n /= i);
+            }
+        }
+        if (n > 1) {
+            printf("%d ", n);
+        }
+    }
+    namespace T2_decom {
+        const int MAX_N = 1e7 + 5;
+        //线性筛优化分解质因数
+        bool is_prime[MAX_N];
+        int pc, p[MAX_N], minp[MAX_N];
+        void init_prime(int n) {
+            for (int i = 2; i <= n; i ++) is_prime[i] = 1;
+            for (int i = 2; i <= n; i ++) {
+                if (is_prime[i]) {
+                    p[++ pc] = i;
+                    minp[i] = i;
+                }
+                for (int j = 1; j <= pc && i * p[j] <= n; j ++) {
+                    is_prime[i * p[j]] = 0;
+                    minp[i * p[j]] = p[j];
+                    if (i % p[j] == 0) break;
+                }
+            }
+        }
+        void decom(int n) {
+            for (; n > 1; n /= minp[n]) {
+                printf("%d ", minp[n]);
+            }
+        }
+    }
+    int exgcd(int a, int b, int &x, int &y) {
+        if (b == 0) {
+            x = 1, y = 0;
+            return a;
+        } else {
+            int d = exgcd(b, a % b, y, x);
+            y -= a / b * x;
+            return d;
+        }
+    }
+}
+
 int main() {
 }
