@@ -222,7 +222,7 @@ int main()
 	cin >> title; //title
 	cout << endl;
 	srand(time(NULL));
-	for (size_t i = 0; i < 10; i++)
+	for (size_t i = 0; i < 100; i++)
 	{
 		string tmp2;
 		while(tmp2.size()<100)

@@ -4,7 +4,7 @@ using namespace std;
 
 int main() {
     srand(time(0));
-    int N = 1000;
+    int N = 66;
     printf("%d\n", N);
     for (int i = 1; i < N; i ++) {
         printf("%c", "<>"[rand() >> 5 & 1]);

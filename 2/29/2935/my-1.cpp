@@ -54,7 +54,7 @@ void convex_push(int id, int dir) {
     for (; n >= 2 && cross(a[c[n - 1]], a[c[n]], a[id]) * dir >= 0; n --);
     c[++ n] = id;
 }
-f64 convex_query(int id, int dir) {
+int convex_query(int id, int dir) {
     if (n == 0) {
         return 4;
     }

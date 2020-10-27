@@ -122,6 +122,7 @@ int main() {
             int f2 = gauss_2();
             int f0 = f1 + (f1 & 1 ^ f2) * P1;
             ans = 1ll * ans * power_mod(x, f0 - f + P - 1, P) % P;
+            printf("x=%d, f=%d, f0=%d, ans=%d\n", x, f, f0, ans);
             f = f0;
         }
     }
