@@ -21,7 +21,9 @@ int main() {
         a[1] ^= 1 << v;
     }
     for (int i = 2; i <= N; i ++) {
-        a[i] = a[i - 1] << 1 | a[i - 1] >> K - 1;
+        int j = 1;
+        if (rand() % 100 == 0) j += rand() % 10 + 1;
+        a[i] = a[i - 1] << j | a[i - 1] >> K - j;
         a[i] &= (1 << K) - 1;
     }
     /*

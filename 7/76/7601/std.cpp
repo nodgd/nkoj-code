@@ -154,6 +154,5 @@ int main(){
 	}
 	//node now(1,1,1,1,1);cout<<now.l<<" "<<now.r<<endl;
     fprintf(stderr, "qt=%d, tot=%d clock=%d\n", qt, tot, clock());
-	while(1);
 	return 0;
 }

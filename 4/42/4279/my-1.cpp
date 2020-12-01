@@ -1,136 +1,118 @@
 #include <bits/stdc++.h>
 
-int main() {
-    using namespace std;
+using namespace std;
 
-    typedef char i8;
-    typedef unsigned char u8;
-    typedef short i16;
-    typedef unsigned short u16;
-    typedef int i32;
-    typedef unsigned int u32;
-    typedef long long i64;
-    typedef unsigned long long u64;
-    #ifdef __int128_t
-        typedef __int128_t i128;
-        typedef __uint128_t u128;
-    #endif
+const int BUFFER_SIZE = 1 << 20;
+char rb[BUFFER_SIZE], *rp = rb, *rt = rb;
+inline char read_char() {
+    return rp == rt ? (rt = rb + fread(rb, 1, BUFFER_SIZE, stdin), rp = rb, *rp ++) : *rp ++;
+}
+inline int read_int() {
+    int x = 0;
+    char ch = read_char(), flag = 0;
+    while (ch != '-' && (ch < '0' || ch > '9')) {
+        ch = read_char();
+    }
+    if (ch == '-') {
+        flag = 1;
+        ch = read_char();
+    }
+    for (x = 0; ch >= '0' && ch <= '9'; ch = read_char()) {
+        x = x * 10 + (ch - '0');
+    }
+    return flag ? -x : x;
+}
 
-    static char _R_read_buf[1 << 20];
-    char* _R_read_ptr = _R_read_buf;
-    char* _R_read_end = _R_read_buf;
-    bool _R_read_eof = false;
-    auto read_char = [&] () {
-        if (_R_read_eof) {
-            return '\0';
-        }
-        if (_R_read_ptr == _R_read_end) {
-            _R_read_end = _R_read_buf + fread(_R_read_buf, 1, 1 << 20, stdin);
-            _R_read_ptr = _R_read_buf;
-        }
-        if (_R_read_end == _R_read_buf) {
-            _R_read_eof = true;
-            return '\0';
-        }
-        return *_R_read_ptr ++;
-    };
-    auto read_eof = [&] () {
-        char ch = read_char();
-        while (!_R_read_end && ch <= ' ') {
-            ch = read_char();
-        }
-        _R_read_ptr -= !_R_read_eof;
-        return _R_read_eof;
-    };
-    auto read_visible_char = [&] () {
-        char ch = read_char();
-        while (!_R_read_eof && ch <= ' ') {
-            ch = read_char();
-        }
-        return ch;
-    };
-    auto read_string = [&] (char* s, bool accept_space = false) {
-        char ch = read_char();
-        while (!_R_read_eof && (ch < ' ' || (ch == ' '  && !accept_space))) {
-            ch = read_char();
-        }
-        if (_R_read_eof) {
-            return;
-        }
-        while (ch > ' ' || (accept_space && ch == ' ')) {
-            *s++ = ch;
-            ch = read_char();
-        }
-        *s = 0;
-    };
-    auto read_int = [&] () {
-        int x = 0;
-        bool flag = false;
-        char ch = read_char();
-        while (!_R_read_eof && ch != '-' && (ch < '0' || ch > '9')) {
-            ch = read_char();
-        }
-        if (_R_read_eof) {
-            return 0;
-        }
-        if (ch == '-') {
-            flag = true;
-            ch = read_char();
-        }
-        for (x = 0; ch >= '0' && ch <= '9'; ch = read_char()) {
-            x = x * 10 + (ch - '0');
-        }
-        return flag ? -x : x;
-    };
-    auto read_int64 = [&] () {
-        i64 x = 0;
-        bool flag = false;
-        char ch = read_char();
-        while (!_R_read_eof && ch != '-' && (ch < '0' || ch > '9')) {
-            ch = read_char();
-        }
-        if (_R_read_eof) {
-            return 0ll;
-        }
-        if (ch == '-') {
-            flag = true;
-            ch = read_char();
-        }
-        for (x = 0; ch >= '0' && ch <= '9'; ch = read_char()) {
-            x = x * 10 + (ch - '0');
-        }
-        return flag ? -x : x;
-    };
+const int MAX_N = 1000 + 5;
+const int P = 1000000007;
 
-    auto digit_dp = [&] (int n) {
-        static char ns[10];
-        static int f[10][2][10];
-        memset(f, 0, sizeof(f));
-        sprintf(ns + 1, "%d", n);
-        int len = strlen(ns + 1);
-        f[0][0][0] = 1;
-        for (int i = 1; i <= len; i ++) {
-            int ni = ns[i] - '0';
-            for (int lt = 0; lt <= 1; lt ++) {
-                for (int x = 0; x <= 9; x ++) {
-                    for (int y = 0; y <= (lt ? 9 : ni); y ++) {
-                        if (x != 4 && y != 4 && (x != 6 || y != 2)) {
-                            f[i][lt | (y < ni)][y] += f[i - 1][lt][x];
-                        }
-                    }
+int N, T;
+struct Matrix {
+    int x[MAX_N][MAX_N];
+    Matrix(int v = 0) {
+        clear(v);
+    }
+    void clear(int v) {
+        memset(x, 0, sizeof(x));
+        for (int i = 1; i <= N; i ++) {
+            x[i][i] = v;
+        }
+    }
+    void operator *= (const Matrix &b) {
+        static int y[MAX_N][MAX_N];
+        for (int i = 1; i <= N; i ++) {
+            for (int k = 1; k <= N; k ++) {
+                for (int j = 1; j <= N; j ++) {
+                    y[i][j] = (y[i][j] + 1ll * x[i][k] * b.x[k][j]) % P;
                 }
             }
         }
-        int res = 0;
-        for (int y = 0; y <= 9; y ++) {
-            res += f[len][1][y];
+        for (int i = 1; i <= N; i ++) {
+            for (int j = 1; j <= N; j ++) {
+                x[i][j] = y[i][j];
+                y[i][j] = 0;
+            }
         }
-        return res;
-    };
-    int L, R, ans;
-    L = read_int();
-    R = read_int();
-    ans = digit_dp(R + 1) - digit_dp(L);
+    }
+    void power(int b) {
+        static Matrix c;
+        c.clear(1);
+        for (; b; b >>= 1) {
+            if (b & 1) {
+                c *= *this;
+            }
+            *this *= *this;
+        }
+        *this = c;
+    }
+} a;
+int f1[MAX_N], ans;
+
+inline int power_mod(int a, int b) {
+    int c = 1;
+    for (; b; b >>= 1) {
+        c = b & 1 ? 1ll * c * a % P : c;
+        a = 1ll * a * a % P;
+    }
+    return c;
+}
+
+int main() {
+    N = read_int();
+    T = read_int();
+    for (int i = 1; i <= N; i ++) {
+        f1[i] = read_int();
+    }
+    for (int i = 1; i <= N; i ++) {
+        int c = 0;
+        for (int j = 1; j <= N; j ++) {
+            c += a.x[i][j] = read_int();
+        }
+        assert(c);
+        c = power_mod(c, P - 2);
+        for (int j = 1; j <= N; j ++) {
+            a.x[i][j] *= c;
+        }
+    }
+    if (T > 1) {
+        a.power(T);
+    }
+    for (int i = 1; i <= N; i ++) {
+        int g1 = 0, g2 = 0;
+        for (int j = 1, x; j <= N; j ++) {
+            if (x = a.x[i][j]) {
+                int xf = 1ll * x * f1[j] % P;
+                int xf2 = (1ll * xf * xf + (P + 1ll - x) * xf) % P;
+                g2 = (g2 + 2ll * g1 * xf + xf2) % P;
+                g1 += xf, g1 -= g1 >= P ? P : 0;
+                printf("i=%d, j=%d, x=%d, xf=%d, xf2=%d g1=%d, g2=%d\n", i, j, x, xf, xf2, g1, g2);
+            }
+        }
+        g2 -= g1, g2 += g2 < 0 ? P : 0;
+        g2 += g2 & 1 ? P : 0, g2 >>= 1;
+        ans += g2, ans -= ans >= P ? P : 0;
+        printf("g2=%d, ans=%d\n", g2, ans);
+    }
     printf("%d\n", ans);
     return 0;
 }

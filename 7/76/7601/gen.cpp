@@ -32,13 +32,13 @@ int main() {
             if (i <= N * 0.25) {
                 a[i] ^= 1 << rand() % K;
             } else if (i <= N * 0.50) {
-                for (int j = 0; j < 5 && rand() % 5 == 0; j ++) {
+                for (int j = 0; j < 5 && rand() % 3 == 0; j ++) {
                     a[i] ^= 1 << b[j];
                 }
             } else if (i <= N * 0.75) {
                 a[i] = a[i - 1] ^ 1 << b[rand() % 5];
             } else {
-                a[i] = a[i - 1] ^ 1 << rand() % 5;
+                a[i] = a[i - 1] ^ 1 << rand() % (K / 2);
             }
             a[i] &= (1 << K) - 1;
         }
