@@ -7,9 +7,20 @@ const int MAX_N = 100000 + 100 + 5;
 int N, M, id[MAX_N];
 
 int main() {
-    srand(time(0));
-    N = 1000;
-    M = N + 100;
+    {
+        int x = 0;
+        FILE *f = fopen("gen.in", "r");
+        if (f) {
+            fscanf(f, "%d", &x);
+            fclose(f);
+        }
+        f = fopen("gen.in", "w");
+        fprintf(f, "%d\n", x + 1);
+        fclose(f);
+        srand(x);
+    }
+    N = 10;
+    M = N + 0;
     
     string fn = "datax.in";
     FILE *f = fopen(fn.c_str(), "wb");

@@ -23,11 +23,13 @@ inline int read_int() {
     return flag ? -x : x;
 }
 
+typedef long long i64;
+
 const int MAX_N = 200000 + 5;
 
 int N;
 struct Point {
-    int x, y;
+    i64 x, y;
     bool operator < (const Point &p) const {
         return x < p.x || x == p.x && y < p.y;
     }
@@ -35,7 +37,7 @@ struct Point {
 int n, c[MAX_N];
 
 int cross(int i, int j, int k) {
-    long long t = 1ll * (p[j].x - p[i].x) * (p[k].y - p[i].y) - 1ll * (p[k].x - p[i].x) * (p[j].y - p[i].y);
+    i64 t = 1ll * (p[j].x - p[i].x) * (p[k].y - p[i].y) - 1ll * (p[k].x - p[i].x) * (p[j].y - p[i].y);
     return t > 0 ? 1 : t < 0 ? -1 : 0;
 }
 
