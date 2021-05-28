@@ -2,70 +2,50 @@
 
 using namespace std;
 
-const int BUFFER_SIZE = 1 << 20;
-char rb[BUFFER_SIZE], *rp = rb, *rt = rb;
-inline char read_char() {
-    return rp == rt ? (rt = rb + fread(rb, 1, BUFFER_SIZE, stdin), rp = rb, *rp ++) : *rp ++;
-}
-inline int read_int() {
-    int x = 0;
-    char ch = read_char(), flag = 0;
-    while (ch != '-' && (ch < '0' || ch > '9')) {
-        ch = read_char();
-    }
-    if (ch == '-') {
-        flag = 1;
-        ch = read_char();
-    }
-    for (x = 0; ch >= '0' && ch <= '9'; ch = read_char()) {
-        x = x * 10 + (ch - '0');
-    }
-    return flag ? -x : x;
-}
-
 const int MAX_N = 200000 + 5;
 
 int N, M, Q;
 int ey[MAX_N << 1], enext[MAX_N << 1], elast[MAX_N];
-int dep[MAX_N];
-int lg2[MAX_N << 1], ev[20][MAX_N << 1], E;
+int siz[MAX_N], dfn[MAX_N], dfn_;
+int a[MAX_N];
 
-void dfs_init(int u, int fa) {
-    dep[u] = dep[fa] + 1;
-    ev[0][++ E] = u;
+void dfs(int u, int fa) {
+    siz[u] = 1, dfn[u] = ++ dfn_;
     for (int j = elast[u], v; j; j = enext[j]) {
         if ((v = ey[j]) != fa) {
-            dfs_init(v, u);
-            ev[0][++ E] = u;
+            dfs(v, u), siz[u] += siz[v];
         }
     }
 }
 
 int main() {
-    N = read_int(), M = read_int(), Q = read_int();
+    scanf("%d%d%d", &N, &M, &Q);
     for (int i = 1, j = 1; i < N; i ++) {
-        int x = read_int(), y = read_int();
+        int x, y;
+        scanf("%d%d", &x, &y);
         ey[j] = y, enext[j] = elast[x], elast[x] = j ++;
         ey[j] = x, enext[j] = elast[y], elast[y] = j ++;
     }
-    auto dfs = [&] (int u, int fa) {
-        dep[u] = dep[fa] + 1;
-        ev[0][++ E] = u;
-        for (int j = elast[u], v; j; j = enext[j]) {
-            if ((v = ey[j]) != fa) {
-                this(v, u);
-                ev[0][++ E] = u;
+    dfs(1, 0);
+    for (int i = 1; i <= M; i ++) {
+        scanf("%d", &a[i]);
+    }
+    for (int i = 1; i <= Q; i ++) {
+        int K, l, r, vl = N + 1, vr = 0;
+        long long ans = 0;
+        scanf("%d", &K);
+        // printf("K=%d\n", K);
+        for (int k = 1; k <= K; k ++) {
+            scanf("%d%d", &l, &r);
+            // printf("    l=%d,r=%d\n", l, r);
+            for (int j = l, x; x = a[j], j <= r; j ++) {
+                vl = min(vl, dfn[x]);
+                vr = max(vr, dfn[x]);
+                ans += vl == dfn[x] && vr - vl + 1 <= siz[x];
+                // printf("        x=%d ans=%lld\n", x, ans);
             }
         }
-    };
-    // dfs_init(1, 0);
-    for (int i = 2; i <= E; i ++) lg2[i] = lg2[i >> 1] + 1;
-    for (int j = 1; j <= lg2[E]; j ++) {
-
+        printf("%lld\n", ans);
     }
-
-
-
-
-
+    return 0;
 }
