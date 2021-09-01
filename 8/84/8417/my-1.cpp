@@ -141,7 +141,6 @@ int main() {
             } else {
                 int res = op_query(u, v);
                 printf("%d\n", res);
-                fflush(stdout);
             }
         }
         for (int i = 1; i <= N; i ++) elast[i] = 0;
