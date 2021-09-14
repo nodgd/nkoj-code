@@ -14,7 +14,8 @@ void init_limits() {
         P == 5 ? 250 :
         P == 7 || P == 8 ? 20000 :
         100000;
-    M = P == 2 ? 99998 :
+    M = P == 1 ? 200000 :
+        P == 2 ? 99998 :
         P == 3 || P == 4 || P == 6 ? 2500 :
         P == 5 ? 600 :
         P == 7 || P == 8 ? 50000 :
@@ -29,7 +30,7 @@ void init_limits() {
 
 
 int main() {
-    srand(12345);
+    srand(13579);
     for (int i = 1; i < 1e9; i += rand());
 
     for (P = 1; P <= 10; P ++) {
@@ -39,7 +40,7 @@ int main() {
         sprintf(fn, "data/%d.in", P);
         FILE *fo = fopen(fn, "w");
 
-        fprintf(fo, "%d %d %d %d\n", N, M, T, P);
+        fprintf(fo, "%d %d %d %d\n", N, M, T, W);
         fflush(fo);
         for (int i = 1; i <= N; i ++) p[i] = i;
         for (int i = 1; i <= 3; i ++) random_shuffle(p + 1, p + 1 + N);
