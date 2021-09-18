@@ -82,13 +82,13 @@ namespace KDTree {
         umax(a.ru.x[0], b.ru.x[0]);
         umax(a.ru.x[1], b.ru.x[1]);
     }
-    int build(int l, int r) {
+    int build(int l, int r, int d) {
         int i = l + r >> 1;
-        nth_element(p + l, p + i, p + r + 1, cmp_nth);
+        D = d, nth_element(p + l, p + i, p + r + 1, cmp_nth);
         node[i].p = node[i].ld = node[i].ru = p[i];
         node[i].co = node[i].lz = Point(1, 0);
-        if (l < i) update_range(i, build(l, i - 1));
-        if (i < r) update_range(i, build(i + 1, r));
+        if (l < i) update_range(i, build(l, i - 1, d ^ 1));
+        if (i < r) update_range(i, build(i + 1, r, d ^ 1));
         return i;
     }
     void modify(int l, int r, const Point &ld, const Point &ru, const Point &mv) {
@@ -104,8 +104,8 @@ namespace KDTree {
         if (cmp_leq(ld, node[i].p) && cmp_leq(node[i].p, ru)) {
             node[i].co = mv;
         }
-        modify(l, i - 1, ld, ru, mv);
-        modify(i + 1, r, ld, ru, mv);
+        if (l < i) modify(l, i - 1, ld, ru, mv);
+        if (i < r) modify(i + 1, r, ld, ru, mv);
     }
     void query(int l, int r, const Point &qp, Point &res) {
         int i = l + r >> 1;
@@ -116,8 +116,8 @@ namespace KDTree {
             umax(res, node[i].co);
         } else {
             umax(res, node[i].lz);
-            query(l, i - 1, qp, res);
-            query(i + 1, r, qp, res);
+            if (l < i) query(l, i - 1, qp, res);
+            if (i < r) query(i + 1, r, qp, res);
         }
     }
 }
@@ -126,14 +126,15 @@ int main() {
     for (int T = read_int(); T --; ) {
         N = read_int(), C = read_int(), Q = read_int();
         for (int i = 2; i <= N; i ++) {
-            int fa = read_int();
-            bro[i] = son[fa], son[fa] = i;
+            fath[i] = read_int();
+            bro[i] = son[fath[i]];
+            son[fath[i]] = i;
         }
         dfs_init(1);
         for (int i = 1; i <= N; i ++) {
             KDTree::p[i] = Point(dfn[i][0], dep[i]);
         }
-        KDTree::build(1, N);
+        KDTree::build(1, N, 0);
         int ans = 0;
         for (int i = 1; i <= Q; i ++) {
             int a = read_int(), l = read_int(), c = read_int();
@@ -146,9 +147,8 @@ int main() {
             }
         }
         printf("%lld\n", ans);
-
         for (int i = 1; i <= N; i ++) {
-            bro[i] = 0;
+            son[i] = 0;
         }
         dfn_ = 0;
     }
