@@ -54,20 +54,20 @@ int a[MAX_N], b[MAX_N];
 int fath[MAX_N], siz[MAX_N], dep[MAX_N];
 
 struct SegmentNode {
-    int min, cnt, hid;
+    int max, cnt, hid;
 } node[MAX_SEG];
 
 void segment_update(int i) {
     auto &a = node[i], &b = node[i << 1], &c = node[i << 1 | 1];
-    a.min = b.hid ? c.hid ? MAX_N : c.min : c.hid ? b.min : min(b.min, c.min);
+    a.max = max(b.hid ? 0 : b.max, c.hid ? 0 : c.max);
     a.cnt = (b.hid ? 0 : b.cnt) + (c.hid ? 0 : c.cnt);
-    // printf("            segment_update: i=%d, a=(min=%d,hid=%d), b=(min=%d,hid=%d), c=(min=%d,hid=%d)\n", 
-    //     i, a.min, a.hid, b.min, b.hid, c.min, c.hid
+    // printf("            segment_update: i=%d, a=(max=%d,hid=%d), b=(max=%d,hid=%d), c=(max=%d,hid=%d)\n", 
+    //     i, a.max, a.hid, b.max, b.hid, c.max, c.hid
     // );
 }
 void segment_build(int i, int l, int r) {
     if (l == r) {
-        node[i].min = l;
+        node[i].max = l;
         node[i].cnt = 1;
     } else {
         int mid = l + r >> 1;
@@ -88,12 +88,12 @@ int segment_query_kth(int i, int l, int r, int k) {
     }
 }
 int segment_query_pos(int i, int l, int r, int x) {
-    // printf("        segment_query_pos: l=%d,r=%d,x=%d,  rs.hid=%d,rs.min=%d\n", l, r, x, node[i << 1 | 1].hid, node[i << 1 | 1].min);
+    // printf("        segment_query_pos: l=%d,r=%d,x=%d,  rs.hid=%d,rs.max=%d\n", l, r, x, node[i << 1 | 1].hid, node[i << 1 | 1].max);
     if (l == r) {
         return l;
     }
     int mid = l + r >> 1;
-    if (node[i << 1 | 1].hid || x < node[i << 1 | 1].min) {
+    if (!node[i << 1].hid && a[x] <= a[node[i << 1].max]) {
         return segment_query_pos(i << 1, l, mid, x);
     } else {
         return segment_query_pos(i << 1 | 1, mid + 1, r, x);
@@ -151,11 +151,12 @@ int main() {
             l[fath[i]] = 0;
         }
         x[i] = segment_query_kth(1, 1, N, siz[i]);
+        
         l[i] = segment_query_pos(1, 1, N, x[i]);
         b[i] = a[l[i]];
         c[i] = segment_query_cnt(1, 1, N, l[i], N);
         r[i] = segment_query_kth(1, 1, N, c[i] - siz[i] + 1);
-        // printf("i=%d, x=%d, l=%d, c=%d, r=%d\n", i, x[i], l[i], c[i], r[i]);
+        printf("i=%d, x=%d, l=%d, c=%d, r=%d\n", i, x[i], l[i], c[i], r[i]);
         segment_modify_hide(1, 1, N, l[i], l[i], 1);
         segment_modify_hide(1, 1, N, l[i] + 1, r[i], 1);
     }

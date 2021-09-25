@@ -1,15 +1,28 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <algorithm>
 #include <queue>
 
 using namespace std;
+
+void judge_exit(int sco) {
+    printf("%d\n", sco);
+    exit(0);
+}
 
 typedef long long i64;
 const int BUFFER_SIZE = 1 << 20;
 char rb[BUFFER_SIZE], *rp = rb, *rt = rb;
 inline char read_char() {
-    return rp == rt ? (rt = rb + fread(rb, 1, BUFFER_SIZE, stdin), rp = rb, *rp ++) : *rp ++;
+    if (rp == rt) {
+        rt = rb + fread(rb, 1, BUFFER_SIZE, stdin);
+        rp = rb;
+        if (rp == rt) {
+            judge_exit(0);
+        }
+    }
+    return *rp ++;
 }
 inline i64 read_int() {
     i64 x = 0;
@@ -27,12 +40,6 @@ inline i64 read_int() {
     return flag ? -x : x;
 }
 
-char buf[1 << 20];
-void judge_exit(int sco) {
-    printf("%d\n", sco);
-    exit(0);
-}
-
 const int MAX_N = 1500 + 5;
 
 int N, M, K;
@@ -41,17 +48,38 @@ long long Ans, S;
 int vis[MAX_N];
 int c[MAX_N][MAX_N], cn[MAX_N];
 
+struct Node {
+    int i, j, v;
+    Node() {}
+    Node(int i_, int j_, int v_) : i(i_), j(j_), v(v_) {}
+    bool operator < (const Node &t) const {
+        return v < t.v;
+    }
+};
+priority_queue<Node> pq;
+
 void solve() {
-    
-
-
+    for (int i = 0; i < N; i ++) {
+        for (int j = 0; j < K; j ++) {
+            Ans -= a[i][j];
+        }
+        pq.push(Node(i, K - 1, a[i][K - 1] + a[i][M - 1]));
+    }
+    for (int i = 0; i < N * K >> 1; i ++) {
+        Node t = pq.top();
+        pq.pop();
+        Ans += t.v;
+        if (t.j --) {
+            pq.push(Node(t.i, t.j, a[t.i][t.j] + a[t.i][M - K + t.j]));
+        }
+    }
 }
 
 int main() {
     freopen("input.txt", "r", stdin);
     N = read_int(), M = read_int(), K = read_int();
-    for (int i = 1; i <= N; i ++) {
-        for (int j = 1; j <= M; j ++) {
+    for (int i = 0; i < N; i ++) {
+        for (int j = 0; j < M; j ++) {
             a[i][j] = read_int();
         }
     }
@@ -61,25 +89,31 @@ int main() {
 
     freopen("output.txt", "r", stdin);
     S = read_int();
-    if (S != ans) judge_exit(0);
-    for (int i = 1; i <= N; i ++) {
-        for (int j = 1; j <= M; j ++) {
+    if (S != Ans) judge_exit(0);
+    for (int i = 0; i < N; i ++) {
+        for (int j = 0; j < M; j ++) {
             int t = read_int();
-            if (t < -1 || t >= K) judge_exit(0);
+            if (t < -1 || t >= K) {
+                judge_exit(0);
+            }
             if (t >= 0) {
-                if (vis[t] == i) judge_exit(0)
-                vis[t] = i;
-                c[t][++ cn[t]] = a[i][j];
+                if (vis[t] == i + 1) {
+                    judge_exit(0);
+                }
+                vis[t] = i + 1;
+                c[t][cn[t] ++] = a[i][j];
             }
         }
     }
     fclose(stdin);
     
     long long S_ = 0;
-    for (int i = 1; i <= K; i ++) {
-        if (cn[i] != N) judge_exit(0);
-        sort(c[i] + 1, c[i] + N + 1);
-        for (int l = 1, r = N; l < r; l ++, r --) {
+    for (int i = 0; i < K; i ++) {
+        if (cn[i] != N) {
+            judge_exit(0);
+        }
+        nth_element(c[i], c[i] + (N >> 1), c[i] + N);
+        for (int l = 0, r = N - 1; l < r; l ++, r --) {
             S_ += c[i][r] - c[i][l];
         }
     }
