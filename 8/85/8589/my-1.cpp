@@ -26,10 +26,38 @@ inline i64 read_int() {
     return flag ? -x : x;
 }
 
+char wb[BUFFER_SIZE], *wp = wb;
+inline void write_flush() {
+    fwrite(wb, 1, wp - wb, stdout);
+    wp = wb;
+}
+inline void write_char(char c) {
+    *wp ++ = c;
+    if (wp == wb + BUFFER_SIZE) {
+        write_flush();
+    }
+}
+inline void write_int(int x) {
+    if (x == 0) {
+        write_char('0');
+    } else if (x < 0) {
+        write_char('-');
+        x = -x;
+    }
+    static char b[32], i;
+    for (i = 1; x; i ++) {
+        b[i] = x % 10 + '0';
+        x /= 10;
+    }
+    for (i --; i; i --) {
+        write_char(b[i]);
+    }
+}
+
 const int MAX_N = 200000 + 5;
 
 int N, Q, n;
-int a[MAX_N], p[MAX_N], f[MAX_N];
+int a[MAX_N], p[MAX_N], q[MAX_N], f[MAX_N];
 i64 b[MAX_N][3];
 
 int main() {
@@ -41,7 +69,7 @@ int main() {
         return f[i] < f[j];
     });
     for (int i = 1; i <= N; i ++) {
-        a[i] = f[p[i]], f[p[i]] = 1;
+        a[i] = f[p[i]], f[p[i]] = 1, q[p[i]] = i;
         b[i][0] = b[i - 1][0] + 1;
         b[i][1] = b[i - 1][1] + a[i];
         b[i][2] = b[i - 1][2] + 1ll * a[i] * a[i];
@@ -54,7 +82,7 @@ int main() {
     }
     for (int i = 1; i <= Q; i ++) {
         if (1) {
-            int k = p[read_int()];
+            int k = q[read_int()];
             i64 t0 = f[k] *= -1, t1 = t0 * a[k], t2 = t1 * a[k];
             n += t0;
             for (int j = k; j <= N; j += j & -j) {
@@ -91,8 +119,10 @@ int main() {
             for (int j = l; j >= 1; j -= j & -j) {
                 r -= b[j][0];
             }
-            printf("%d\n", r);
+            write_int(r), write_char('\n');
         }
     }
+    write_flush();
+    fprintf(stderr, "clock=%d\n", clock());
     return 0;
 }
