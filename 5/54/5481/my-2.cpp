@@ -98,6 +98,7 @@ int main() {
         }
         ans = max(ans, max(g[n - 1][0], g[n - 1][1]) + f[p[n]][0]);
         ans_sum += ans;
+        printf("ans=%lld\n", ans_sum);
     }
     printf("%lld\n", ans_sum);
     return 0;

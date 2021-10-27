@@ -1,0 +1,3 @@
+#include<bits/stdc++.h>
+using namespace std;
+main(){int n=2e5,m,i=1,x,y,a[n];basic_string<int>G[n];priority_queue<pair<int,int>>q;for(cin>>n;i<n;++i)cin>>x>>y,G[x]+=y,G[y]+=x;for(cin>>m,memset(a,-1,sizeof a),i=0;i<m;++i)cin>>x>>y,a[x]=y,q.push({-y,x});while(q.size()){auto[y,x]=q.top();q.pop(),y=-y;for(int v:G[x])if(a[v]==-1)a[v]=y+1,q.push({-y-1,v});for(int v:G[x])if(~a[v]&&a[v]!=y+1&&a[v]!=y-1)puts("No"),exit(0);}for(puts("Yes"),i=1;i<=n;++i)cout<<a[i]<<'\n';}
