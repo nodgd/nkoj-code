@@ -23,43 +23,63 @@ inline int read_int() {
     return flag ? -x : x;
 }
 
-const int MAX_N = 100000 + 5;
+const int BUFFER_SIZE_BIG = 16 << 20;
+char wb[BUFFER_SIZE_BIG], *wp = wb;
+inline void write_flush() {
+    fwrite(wb, 1, wp - wb, stdout);
+    wp = wb;
+}
+inline void write_char(char c) {
+    *wp ++ = c;
+    // if (wp == wb + BUFFER_SIZE_BIG) {
+    //     write_flush();
+    // }
+}
+inline void write_int(int x) {
+    if (x == 0) {
+        write_char('0');
+    } else if (x < 0) {
+        write_char('-');
+        x = -x;
+    }
+    static char b[32], i;
+    for (i = 1; x; i ++) {
+        b[i] = x % 10 + '0';
+        x /= 10;
+    }
+    for (i --; i; i --) {
+        write_char(b[i]);
+    }
+}
 
-int N, a[MAX_N], al[MAX_N], L, g[MAX_N], fk[MAX_N], gk[MAX_N];
-deque<int> gi[MAX_N];
+const int MAX_N = 1000000 + 5;
 
+int N, a[MAX_N], L, K, g[MAX_N];
+vector<int> b[MAX_N];
+
+int dfs(int i, int l) {
+    if (i > L) return 1;
+    for (auto &bi = b[i]; bi.size(); ) {
+        for (; bi.size() && a[l] >= a[bi.back()]; bi.pop_back());
+        if (bi.empty() || l >= bi.back()) return 0;
+        if (dfs(i + 1, bi.back())) return 1;
+        bi.pop_back();
+    }
+    return 0;
+}
 int main() {
     N = read_int();
     for (int i = 1; i <= N; i ++) {
-        a[i] = read_int();
+        int j = upper_bound(g, g + L + 1, a[i] = read_int()) - g;
+        g[j] = a[i], L = max(L, j), b[j].push_back(i);
     }
-    for (int i = 1; i <= N; i ++) {
-        int j = upper_bound(g, g + L + 1, a[i]) - g;
-        if (j == 1) {
-            g[j] = a[i];
-            gi[1].push_back(i);
-        } else {
-            if ()
-            deque<int> &q0 = gi[j - 1], &q1 = gi[j];
-            for (; q0.size() && a[q0.front()] >= a[i]; q0.pop_front());
-            al[i] = q0.front();
-            fk[i] = fk[al[i]];
-            q0.pop_front();
-            if (q1.size() && fk[q1.back()] == fk[i]) q1.pop_back();
-            gi[j].push(i)
-        }
-        gi[j].push(i);
-        g[j] = a[i], gi[j].push_back(i), L = max(L, j);
-    }
-    for (int k = 2; k <= L; k ++) {
-        vector<int> &g0 = gi[k - 1], &g1 = gi[k], g2;
-        for (int i = 0, j = 0; i < (int)g1.size(); i ++) {
-            for (; j < (int)g0.size() && g0[j] >; j ++)
+    for (; dfs(1, 0); K ++) {
+        for (int i = 1; i <= L; i ++) {
+            write_int(b[i].back()), write_char(i < L ? ' ' : '\n');
+            b[i].pop_back();
         }
     }
-    printf("%d %d\n", gi[L].size(), L);
-    for (int i = 0; i < (int)gi[L].size(); i ++) {
-
-    }
+    printf("%d %d\n", K, L);
+    write_flush();
     return 0;
 }
