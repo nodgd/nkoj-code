@@ -112,11 +112,7 @@ string to_string(vector<Ty> &v) {
 }
 
 void solve(int day, int rt, vector<p32> &players) {
-    // printf("solve: day=%d, rt=%d, players=%s\n", day, rt, to_string(players).c_str());
-    // fflush(stdout);
-
     // 每个运动员走P-1步，找出删边相关的节点
-    // printf("<1>\n");
     int Enow = segment_query_cnt(1, 1, E, 1, E);
     auto next_kth_edge = [&] (int i, int k) {
         int rk = segment_query_cnt(1, 1, E, 1, i);
@@ -124,19 +120,15 @@ void solve(int day, int rt, vector<p32> &players) {
         return segment_query_pos(1, 1, E, rk);
     };
     for (auto &p: players) {
-        // printf("    p.first=%d, ", p.first);
         p.first = next_kth_edge(p.first, P - 1);
-        // printf("%d\n", p.first);
     }
 
     // 给删除的边记录答案，从线段树上删除这些边，提取下端点并去重
-    // printf("<2>\n");
     vector<int> e_rm, ver;
     ver.push_back(rt);
     for (auto p: players) {
         int x = e[p.first][0], y = e[p.first][1];
         int z = x == fath[y] ? y : x;
-        // printf("    x=%d,y=%d,z=%d\n", x, y, z);
         if (cp[z]) continue;
         ver.push_back(z);
         cp[z] = p.second;
@@ -151,10 +143,8 @@ void solve(int day, int rt, vector<p32> &players) {
     };
     sort(ver.begin(), ver.end(), cmp_by_ep0);
     ver.resize(unique(ver.begin(), ver.end()) - ver.begin());
-    // printf("ver=%s\n", to_string(ver).c_str());
 
     // 将删边相关的节点建立简化版虚树
-    // printf("<3>\n");
     stack<int> s;
     vector<vector<int>> son;
     vector<int> anc;
@@ -165,13 +155,11 @@ void solve(int day, int rt, vector<p32> &players) {
         if (s.size()) {
             son[s.top()].push_back(i);
             anc[i] = s.top();
-            // printf("anc[%d]=%d\n", i, anc[i]);
         }
         s.push(i);
     }
 
     // 将运动员划分到每个连通块
-    // printf("<4>\n");
     vector<vector<p32>> vplayers;
     vplayers.resize(ver.size());
     auto get_id_in_ver = [&] (int v) {
@@ -185,8 +173,6 @@ void solve(int day, int rt, vector<p32> &players) {
             vplayers[anc[get_id_in_ver(x)]].push_back(p);
         }
     }
-    // printf("vplayers=%s\n", to_string(vplayers).c_str());
-    // fflush(stdout);
 
     // 枚举每个连通块：如果还有边，计算每个运动员的下1步，去重后递归处理；如果没有边，记录这些运动员的答案
     auto hide_all = [&] (int i, int ty) {
@@ -212,12 +198,10 @@ void solve(int day, int rt, vector<p32> &players) {
         });
     };
     for (int i = 0; i < (int) ver.size(); i ++) {
-        // printf("<5-%d>\n", i);
         auto &vpi = vplayers[i];
         if (!vpi.size()) continue;
         hide_all(i, 1);
         Enow = segment_query_cnt(1, 1, E, 1, E);
-        // printf("    Enow=%d\n", Enow);
         if (Enow) {
             for (auto &p: vpi) {
                 p.first = next_kth_edge(p.first, 1);
@@ -237,7 +221,6 @@ void solve(int day, int rt, vector<p32> &players) {
     for (int i: e_rm) {
         segment_modify(1, 1, E, i, i, -1);
     }
-    // printf("back day=%d\n", day);
 }
 
 int main() {
@@ -253,9 +236,6 @@ int main() {
     }
     dfs(1);
     ep[1][0] = 0, ep[1][1] = E + 1;
-    // for (int i = 1; i <= N; i ++) {
-    //     printf("i=%d, fath=%d, ep=%d,%d\n", i, fath[i], ep[i][0], ep[i][1]);
-    // }
     segment_build(1, 1, E);
     vector<p32> p;
     for (int i = 1; i <= M; i ++) {
@@ -274,6 +254,6 @@ int main() {
     for (int i = 2; i <= N; i ++) {
         printf("%d %d\n", ct[i], cp[i]);
     }
-    fprintf(stderr, "clock=%d\n", clock());
+    // fprintf(stderr, "clock=%d\n", clock());
     return 0;
 }

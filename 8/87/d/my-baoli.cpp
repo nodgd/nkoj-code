@@ -63,11 +63,6 @@ int main() {
     for (int day = 1, mc = M; mc && day < N; day ++) {
         mc = 0;
         vector<int> e_rm;
-        // printf("day=%d\n", day);
-        // printf("pl=");
-        // for (int i = 1; i <= M; i ++) {
-        //     printf("%d%c", pl[i], i < M ? ' ' : '\n');
-        // }
         for (int i = 1; i <= M; i ++) {
             if (bp[i]) continue;
             pl[i] = run(pl[i], P - 1);
@@ -78,10 +73,6 @@ int main() {
                 e_rm.push_back(x);
             }
         }
-        // printf("pl=");
-        // for (int i = 1; i <= M; i ++) {
-        //     printf("%d%c", pl[i], i < M ? ' ' : '\n');
-        // }
         for (int i = 1; i <= M; i ++) {
             if (bp[i]) continue;
             int j = er[pl[i]];
@@ -94,7 +85,6 @@ int main() {
                 bp[i] = e[pl[i]] >> 1;
                 if (e[pl[i]] & 1) bp[i] = fath[bp[i]];
                 bt[i] = day;
-                // printf("i=%d, bt=%d, bp=%d\n", i, bt[i], bp[i]);
             } else {
                 pl[i] = j;
                 mc ++;
@@ -109,10 +99,6 @@ int main() {
             el[i] = er[i] = j;
             el[j] = er[j] = i;
         }
-        // printf("pl=");
-        // for (int i = 1; i <= M; i ++) {
-        //     printf("%d%c", pl[i], i < M ? ' ' : '\n');
-        // }
     }
     for (int i = 1; i <= M; i ++) {
         printf("%d %d\n", bt[i], bp[i]);
@@ -120,4 +106,6 @@ int main() {
     for (int i = 2; i <= N; i ++) {
         printf("%d %d\n", ct[i], cp[i]);
     }
+    fprintf(stderr, "clock=%d\n", clock());
+    return 0;
 }
