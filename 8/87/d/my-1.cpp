@@ -57,7 +57,6 @@ void segment_build(int i, int l, int r) {
     }
 }
 void segment_modify(int i, int l, int r, int ml, int mr, int mh) {
-    // if (l == 1 && r == E) printf("    segment_modify: ml=%d, mr=%d, mh=%d\n", ml, mr, mh);
     if (ml > mr) return;
     if (ml <= l && r <= mr) {
         node[i].hide += mh;

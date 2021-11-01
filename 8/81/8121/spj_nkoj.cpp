@@ -10,22 +10,31 @@ void judge_exit(int sco, const char* rep) {
     exit(0);
 }
 
-const int MAX_N = 10000 + 5;
+const int MAX_N = 40000 + 5;
 
-int Na, Nb;
+int Na, Nb, M;
 char a[MAX_N], b[MAX_N];
 int c[MAX_N];
 
 int main() {
-    FILE *fin = fopen("input.txt", "r");
+    fin = fopen("input.txt", "r");
     fscanf(fin, "%s", a + 1);
     fclose(fin);
 
-    FILE *fout = fopen("output.txt", "r");
+    fout = fopen("output.txt", "r");
     fscanf(fout, "%s", b + 1);
     fclose(fout);
 
     Na = strlen(a + 1);
+    for (int i = 1; i <= Na; i ++) {
+        M += a[i] == '1';
+    }
+    if (M == 0) {
+        if (strcmp(b + 1, "No")) {
+            judge_exit(0, "expect 'No'");
+        }
+        judge_exit(1, "ok, 'No'");
+    }
     Nb = strlen(b + 1);
     if (Nb < Na || Nb >= Na << 1) {
         judge_exit(0, "wrong length");
@@ -41,17 +50,12 @@ int main() {
             judge_exit(0, "wrong expr");
         }
     }
-    // printf("b=%s\n", b + 1);
     for (int l = 1, r; l <= Nb; l = r + 1) {
         for (r = l; b[r] == '0' || b[r] == '1'; r ++);
-        // printf("l=%d, r=%d\n", l, r);
         for (int i = 1, ov = 0; i <= r - l || ov; i ++) {
             if (i <= r - l) c[i] += b[r - i] - '0';
             c[i] += ov, ov = c[i] >> 1, c[i] &= 1;
         }
-        // printf("c=");
-        // for (int i = 20; i >= 1; i --) printf("%d", c[i]);
-        // printf("\n");
     }
     for (int i = 1; i <= Na; i ++) {
         c[i] += c[i - 1];

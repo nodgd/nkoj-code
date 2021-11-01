@@ -117,7 +117,7 @@ int main() {
         }
     }
     printf("%lld.%02d0\n", ans >> 2, (ans & 3) * 25);
-    // printf("ans_fs=0x%x, ans_gs=0x%x\n", ans_fs, ans_gs);
+    printf("ans_fs=0x%x, ans_gs=0x%x\n", ans_fs, ans_gs);
     fprintf(stderr, "clock=%d\n", clock());
     return 0;
 }

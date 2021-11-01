@@ -9,7 +9,7 @@ const int MAX_M = 50000 + 5;
 void gen(int cid, int N, int M, int P, char Ty = 0) {
     static int fath[MAX_N], deg[MAX_N];
     static pair<int,int> pl[MAX_M];
-    static mt19937 R;
+    mt19937 R;
     R.seed(cid * 12345);
 
     P -= R() % (P / 2);
@@ -99,8 +99,12 @@ void gen(int cid, int N, int M, int P, char Ty = 0) {
         shuffle(pl + 1, pl + 1 + M, R);
     }
 
-    static char buf[100];
-    sprintf(buf, "data/%d.in", cid);
+    static char buf[100], fn[100];
+    sprintf(fn, "%d", cid);
+    if (cid < 0) {
+        sprintf(fn, "run%d", -cid);
+    }
+    sprintf(buf, "data/%s.in", fn);
     FILE *f = fopen(buf, "w");
     fprintf(f, "%d %d %d\n", N, M, P);
     for (int i = 2; i <= N; i ++) {
@@ -114,12 +118,12 @@ void gen(int cid, int N, int M, int P, char Ty = 0) {
         fprintf(f, "%d %d\n", pl[i].first, pl[i].second);
     }
     fclose(f);
-    sprintf(buf, "my-1.exe < data/%d.in > data/%d.ans", cid, cid);
+    sprintf(buf, "my-1.exe < data/%s.in > data/%s.ans", fn, fn);
     int tim = clock();
     system(buf);
     tim = clock() - tim;
 
-    sprintf(buf, "data/%d.ans", cid);
+    sprintf(buf, "data/%s.ans", fn);
     f = fopen(buf, "r");
     int tm = 0, zc = 0;
     for (int i = 1; i <= M + N - 1; i ++) {
@@ -170,5 +174,10 @@ int main() {
     gen(++ cid, 250000, 50000 - 23, 1e9);
     gen(++ cid, 250000, 50000, 1e9);
     
+    //sample 3-5
+    gen(-3, 1500, 1, 1e9, 'A');
+    gen(-4, 1500, 1, 1e7, 'B');
+    gen(-5, 1500, 50, 50 - 5);
+
     return 0;
 }
