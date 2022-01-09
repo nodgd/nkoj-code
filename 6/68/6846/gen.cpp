@@ -113,6 +113,7 @@ int main() {
             if (akioi::check(P, B, C) ^ (T == 9)) break;
         }
         printf("T=%d, P=%lld, B=%lld,C=%lld\n", T, P, B, C);
+        V = 0;
         if (T != 9) {
             for (int i = 1; i <= 100; i ++) {
                 i64 x = Rand() % (P - 1) + 1;
@@ -123,6 +124,8 @@ int main() {
                 v[++ V] = y1;
                 v[++ V] = y2;
             }
+        } else {
+            v[++ V] = 0;
         }
         if (T == 5 || T == 7) V = 21;
         for (int i = 1; i <= N; i ++) {
@@ -154,6 +157,7 @@ int main() {
         FILE *f = fopen(fn, "wb");
         fprintf(f, "%d %lld %lld %lld\n", N, P, B, C);
         for (int i = 1; i <= N; i ++) {
+            assert(0 <= a[i] && a[i] < P);
             fprintf(f, "%lld%c", a[i], i < N ? ' ' : '\n');
         }
         for (int i = 2; i <= N; i ++) {

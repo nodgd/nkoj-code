@@ -80,8 +80,8 @@ int main()
 {
     // freopen("pair.in","r",stdin);
     // freopen("pair.out","w",stdout);
-    n=getint(),p=getint(),A=getint(),B=getint();
-    for(int i=1;i<=n;i++)a[i]=getint();
+    n=getint(),p=getint(),A=getint()%p,B=getint()%p;
+    for(int i=1;i<=n;i++)a[i]=getint(),a[i]%=p;
     for(int i=2;i<=n;i++)add(getint(),i);
     det=(mul(A,A)-B*4%p+p)%p;
     if(Pow(det,(p-1)/2)!=p-1)
