@@ -1,6 +1,7 @@
 #include<cstdio>
 #include<algorithm>
 #include<map>
+#include<ctime>
 using namespace std;
 const int N=524288,M=200010,K=18,P=998244353,G=3;
 typedef unsigned int uint32;
@@ -223,4 +224,5 @@ int main(){
     for(i=1;i<=n;i++)solve(i);
     printf("%u\n",f[n][lim[n]].get());
   }
+  fprintf(stderr, "clock=%d\n", clock());
 }
