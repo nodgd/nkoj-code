@@ -89,7 +89,7 @@ void ntt(int a[], int n, int ty) {
 
 namespace Conq {
     const int LIM = 50;
-    int v_[MAX_NTT << 2], *vh = v_;
+    int v_[MAX_NTT << 3], *vh = v_;
     int* alloc(int n) {
         for (int i = 0; i < n; i ++) vh[i] = 0;
         return vh += n, vh - n;
@@ -164,6 +164,11 @@ namespace Conq {
             solve(xm, xr, fu, fr + m);
             free(n + 1), free(m + 1);
         }
+        // if (xr - xl <= LIM >> 1 || yr - yl <= LIM >> 1) return;
+        printf("xl=%d,xr=%d: yl=%d,yr=%d\n", xl, xr, yl, yr);
+        printf("fr=");
+        for (int i = 0; i <= yr - yl && i <= 20; i ++) printf("%d,", fr[i]);
+        printf("\n");
     }
     void main() {
         N = read_int();
