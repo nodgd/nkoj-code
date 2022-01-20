@@ -172,7 +172,7 @@ void gen_one(int N_, int Q_, int nm = 0) {
             if (Rand() % 50 == 0) q[i].c += X;
         }
         q[i].f = Rand() % (N + M) + 1;
-        if (Rand() % 3) q[i].f /= 4;
+        if (Rand() % 3) q[i].f = (q[i].f + 3) / 4;
     }
     shuffle(q + 1, q + 1 + Q, Rand);    //不妨打乱
     gen_write();
