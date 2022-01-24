@@ -5,7 +5,8 @@ using namespace std;
 const int MAX_N = 1000000 + 5;
 const int MAX_SEG = 1 << 22 | 5;;
 
-int R, C, N, M, a[MAX_N];
+int R, C, N;
+int a[MAX_N], ar[MAX_N], ac[MAX_N];
 struct Node {
     int mi, mc, lz;
     inline void modify(int v) {
@@ -20,36 +21,62 @@ void segment_update(int i) {
     a.mc = (t == b.mi ? b.mc : 0) + (t == c.mi ? c.mc : 0);
     a.mi = t + a.lz;
 }
+void segment_build(int i, int l, int r) {
+    node[i].mc = r - l + 1;
+    if (l == r) return;
+    segment_build(i << 1, l, mid);
+    segment_build(i << 1 | 1, mid + 1, r);
+}
 void segment_modify(int i, int l, int r, int ml, int mr, int mv) {
     if (ml <= l && r <= mr) return node[i].modify(mv);
     if (ml <= mid) segment_modify(i << 1, l, mid, ml, mr, mv);
     if (mid < mr) segment_modify(i << 1 | 1, mid + 1, r, ml, mr, mv);
     segment_update(i);
 }
+#undef mid
 
 inline int get(int r, int c) {
-    return r < 0 || r >= R || c < 0 || c >= C ? 0 : a[r * C + c];
+    return r < 0 || r >= R || c < 0 || c >= C ? N : a[r * C + c];
 }
-void give_initial_chart(int H_, int W_, vector<int> R_, vector<int> C_) {
-    R = H_, C = W_;
-    N = H * W;
+void modify_2x2(int r, int c, int v) {
+    int t[4] = { get(r - 1, c - 1), get(r - 1, c), get(r, c - 1), get(r, c) };
+    sort(t, t + 4);
+    if (t[0] < t[1]) segment_modify(1, 0, N - 1, t[0], t[1] - 1, v);
+    if (t[2] < t[3]) segment_modify(1, 0, N - 1, t[2], t[3] - 1, v);
+}
+void give_initial_chart(int R_, int C_, vector<int> r, vector<int> c) {
+    R = R_, C = C_, N = R * C;
     for (int i = 0; i < N; i ++) {
-        a[R_[i] * C + C_[i]] = i;
+        ar[i] = r[i], ac[i] = c[i];
+        a[ar[i] * C + ac[i]] = i;
     }
-    M = (H + 1) * (W + 1) - 1;
+    segment_build(1, 0, N - 1);
     for (int r = 0; r <= R; r ++) {
         for (int c = 0; c <= C; c ++) {
-            int t[4] = { get(r - 1, c - 1), get(r - 1, c), get(r, c - 1), get(r, c) };
-            sort(t, t + 4);
-            segment_modify(1, 0, N - 1, t[0], t[1] - 1, 1);
+            modify_2x2(r, c, 1);
         }
     }
 }
-int swap_seats(int a, int b) {
-    
-
-
-    
+int swap_seats(int x, int y) {
+    modify_2x2(ar[x] + 0, ac[x] + 0, -1);
+    modify_2x2(ar[x] + 0, ac[x] + 1, -1);
+    modify_2x2(ar[x] + 1, ac[x] + 0, -1);
+    modify_2x2(ar[x] + 1, ac[x] + 1, -1);
+    modify_2x2(ar[y] + 0, ac[y] + 0, -1);
+    modify_2x2(ar[y] + 0, ac[y] + 1, -1);
+    modify_2x2(ar[y] + 1, ac[y] + 0, -1);
+    modify_2x2(ar[y] + 1, ac[y] + 1, -1);
+    swap(a[ar[x] * C + ac[x]], a[ar[y] * C + ac[y]]);
+    swap(ar[x], ar[y]), swap(ac[x], ac[y]);
+    modify_2x2(ar[x] + 0, ac[x] + 0, 1);
+    modify_2x2(ar[x] + 0, ac[x] + 1, 1);
+    modify_2x2(ar[x] + 1, ac[x] + 0, 1);
+    modify_2x2(ar[x] + 1, ac[x] + 1, 1);
+    modify_2x2(ar[y] + 0, ac[y] + 0, 1);
+    modify_2x2(ar[y] + 0, ac[y] + 1, 1);
+    modify_2x2(ar[y] + 1, ac[y] + 0, 1);
+    modify_2x2(ar[y] + 1, ac[y] + 1, 1);
+    return node[1].mc * (node[1].mi == 4);
 }
 
 ////////////////////////////////////////////////////////////////
