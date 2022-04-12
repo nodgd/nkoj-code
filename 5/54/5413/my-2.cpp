@@ -11,6 +11,8 @@ mt19937_64 Rand(19260718);
 i64 P;
 i64 phi, phiphi, g;
 vector<i64> phi_fac;
+const int MAX_TABLE = 1000000 + 5;
+int lg[MAX_TABLE];
 const int B = 550, MAX_B = B + 5;
 i64 bp[MAX_B], bpi[MAX_B], bv[MAX_B];
 
@@ -109,6 +111,9 @@ void init_root() {
     }
     fprintf(stderr, "init: g=%lld\n", g);
 }
+void init_table() {
+    for (i64 i = 0, t = 1; i < phi; i ++, t = t * g % P) lg[t] = i;
+}
 void init_base() {
     for (int i = 1; i <= B; i ++) {
         bp[i] = bp[i - 1] + 1;
@@ -129,7 +134,7 @@ void init_base() {
             x = xt = (i128)xs * power_mod(bp[kk], t, P) % P;
             xt >>= __builtin_ctzll(xt);
             for (int i = 2; i <= B; i ++) {
-                for (; (u64)(xt * bpi[i]) < xt; xt *= bpi[i]);
+                for (; (u64)(xt * bpi[i]) < (u64)xt; xt *= bpi[i]);
             }
             if (xt != 1) continue;
             ak[1] = __builtin_ctzll(x), x >>= ak[1];
@@ -167,13 +172,34 @@ void init_base() {
 }
 
 i64 solve_one(i64 a) {
-    
+    if (P < 1e6) return lg[a];
+    i64 t, x, xt, res;
+    while (1) {
+        t = Rand() % phi;
+        x = xt = (i128)a * power_mod(g, t, P) % P;
+        xt >>= __builtin_ctzll(xt);
+        for (int i = 2; i <= B; i ++) {
+            for (; (u64)(xt * bpi[i]) < (u64)xt; xt *= bpi[i]);
+        }
+        if (xt != 1) continue;
+        for (res = phi - t; ~x & 1; x >>= 1) {
+            res += bv[1], res -= res >= phi ? phi : 0;
+        }
+        for (int i = 2; i <= B; i ++) {
+            for (; x % bp[i] == 0; x *= bpi[i]) {
+                res += bv[i], res -= res >= phi ? phi : 0;
+            }
+        }
+        if (x == 1) break;
+    }
+    return res;
 }
 i64 solve(i64 a, i64 b) {
     a %= P, b %= P;
     if (!a || !b) return a == b ? 0 : -1;
     a = solve_one(a);
     b = solve_one(b);
+    i64 x, y, d;
     d = exgcd(a, phi, x, y);
     if (b % d) return -1;
     if (x < 0) x += phi / d, y -= a / d;
@@ -185,10 +211,11 @@ int main() {
     int T;
     scanf("%d%lld", &T, &P);
     init_root();
-    init_base();
+    P < 1e6 ? init_table() : init_base();
     for (i64 a, b; T --; ) {
         scanf("%lld%lld", &a, &b);
         printf("%lld\n", solve(a, b));
     }
+    fprintf(stderr, "clock=%d\n", clock());
     return 0;
 }
