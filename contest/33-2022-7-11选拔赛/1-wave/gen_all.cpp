@@ -2,7 +2,7 @@
 
 using namespace std;
 
-mt19937_64 Rand(0x1c);
+mt19937_64 Rand(0x00001c);
 int pid;
 char fn[1000];
 
