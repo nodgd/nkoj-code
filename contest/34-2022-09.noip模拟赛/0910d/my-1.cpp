@@ -2,13 +2,14 @@
 
 using namespace std;
 
+typedef long long i64;
 const int BUFFER_SIZE = 1 << 20;
 char rb[BUFFER_SIZE], *rp = rb, *rt = rb;
 inline char read_char() {
     return rp == rt ? (rt = rb + fread(rb, 1, BUFFER_SIZE, stdin), rp = rb, *rp ++) : *rp ++;
 }
-inline int read_int() {
-    int x = 0;
+inline i64 read_int() {
+    i64 x = 0;
     char ch = read_char(), flag = 0;
     while (ch != '-' && (ch < '0' || ch > '9')) {
         ch = read_char();
@@ -23,10 +24,10 @@ inline int read_int() {
     return flag ? -x : x;
 }
 
-typedef long long i64;
 const int MAX_N = 300000 + 5;
 const int MAX_SEG = MAX_N * 80;
 const int P = 998244353;
+const i64 INF64 = 1e18;
 
 int N, Q;
 int elast[MAX_N];
@@ -34,6 +35,7 @@ struct Edge {
     int y, next;
 } e[MAX_N << 1];
 
+// 树剖只用来求LCA
 int fath[MAX_N], siz[MAX_N], dep[MAX_N], son[MAX_N], anc[MAX_N];
 void dfs_tcp_1(int u, int fa) {
     fath[u] = fa, dep[u] = dep[fa] + 1, siz[u] = 1;
@@ -65,8 +67,9 @@ int get_lca(int u, int v) {
     return dep[u] < dep[v] ? u : v;
 }
 
-vector<pair<int,int>> mdf[MAX_N], qry[MAX_N];
-int ans[MAX_N];
+vector<pair<int,int>> mdf[MAX_N];
+vector<pair<int,i64>> qry[MAX_N];
+pair<i64,i64> ans[MAX_N];
 int root[MAX_N], total;
 struct SegmentNode {
     i64 max, min, lazy;
@@ -100,6 +103,7 @@ void segment_merge(int &i, int j, int l, int r) {
     } else if (l == r) {
         node[i].modify(node[j].lazy);
     } else {
+        node[i].lazy += node[j].lazy;
         segment_merge(node[i].ls, node[j].ls, l, mid);
         segment_merge(node[i].rs, node[j].rs, mid + 1, r);
         segment_update(i);
@@ -120,7 +124,7 @@ i64 segment_query_value(int i, int l, int r, int pos) {
 }
 // 查询[ql, qr]范围内的最大值
 i64 segment_query_max(int i, int l, int r, int ql, int qr) {
-    i64 t0 = -1e18, t1 = -1e18;
+    i64 t0 = -INF64, t1 = -INF64;
     if (!i || ql <= l && r <= qr) {
         return node[i].max;
     }
@@ -164,25 +168,23 @@ void dfs_solve(int u) {
     }
     for (auto &q: qry[u]) { // 查询: 在q.first时刻袋子剩余q.second颗糖果
         i64 base = segment_query_value(root[u], 0, Q, q.first) - q.second;
-        auto a = segment_query_left(root[u], 0, Q, q.first, q.second); // a: 左边最近的<= base的位置
+        auto a = segment_query_left(root[u], 0, Q, q.first, base); // a: 左边最近的<= base的位置
         if (a.first == -1) {
-            ans[q.first] = -1;
+            ans[q.first] = make_pair(-1, 0);
         } else {
             i64 r_max = segment_query_max(root[u], 0, Q, a.first, q.first); // r_max: a右边的最大值
             if (a.second < base)  {
-                ans[q.first] = (r_max - base) % P; // 答案只可能是r_max - base
+                ans[q.first] = make_pair(r_max - base, r_max - base); // 答案只可能是r_max - base
             } else {
                 auto b = segment_query_left(root[u], 0, Q, a.first, a.second - 1); // b: 左边最近的< base的位置
-                i64 l_max = b.first == -1 ? (i64)1e18 : 
+                i64 l_max = b.first == -1 ? INF64 : 
                     segment_query_max(root[u], 0, Q, b.first, a.first); // l_max: [b, a]区间最大值，如果没有b则答案无上限
                 if (l_max < r_max) {
-                    ans[q.first] = (r_max - base) % P; // 答案只可能是r_max - base
+                    ans[q.first] = make_pair(r_max - base, r_max - base); // 答案只可能是r_max - base
+                } else if (l_max == INF64) {
+                    ans[q.first] = make_pair(r_max - base, INF64); // 答案是区间[r_max - base, inf)
                 } else {
-                    // 等差求和：首项r_max - base，末项l_max - base，公差1
-                    i64 x = r_max - base + l_max - base;
-                    i64 y = l_max - r_max + 1;
-                    (~x & 1 ? x : y) >> 1;
-                    ans[q.first] = (x % P) * (y % P) % P;
+                    ans[q.first] = make_pair(r_max - base, l_max - base); // 答案是区间[r_max - base, l_max - base]
                 }
             }
         }
@@ -203,22 +205,42 @@ int main() {
         if (op == 1 || op == 2) {
             int u = read_int(), v = read_int(), x = read_int();
             x = op == 1 ? x : -x;
+            if (dep[u] > dep[v]) swap(u, v);
             int p = get_lca(u, v);
-            mdf[u].push_back(make_pair(i, x));
+            if (p != u) {
+                mdf[u].push_back(make_pair(i, x));
+                mdf[p].push_back(make_pair(i, -x));
+            }
             mdf[v].push_back(make_pair(i, x));
-            mdf[p].push_back(make_pair(i, -x));
             mdf[fath[p]].push_back(make_pair(i, -x));
         } else {
-            int u = read_int(), x = read_int();
-            qry[u].push_back(make_pair(i, x));
+            int u = read_int();
+            i64 y = read_int();
+            qry[u].push_back(make_pair(i, y));
         }
-        ans[i] = -2;
+        ans[i] = make_pair(-2, 0);
     }
     dfs_solve(1);
     for (int i = 1; i <= Q; i ++) {
-        if (ans[i] != -2) {
-            printf("%d\n", ans[i]);
+        if (ans[i].first == -1) {
+            printf("-1\n");
+        } else if (ans[i].first >= 0) {
+            // 输出区间形式
+            if (ans[i].second < INF64) {
+                // if (ans[i].first != ans[i].second) printf("akioi\n");
+                printf("[%lld,%lld]\n", ans[i].first, ans[i].second);
+            } else {
+                printf("[%lld,inf]\n", ans[i].first);
+            }
+
+            // 输出总和
+            // i64 x = ans[i].first + ans[i].second;
+            // i64 y = ans[i].second - ans[i].first + 1;
+            // (x & 1 ? y : x) >>= 1;
+            // int s = (x % P) * (y % P) % P;
+            // printf("%lld\n", s);
         }
     }
+    fprintf(stderr, "clock=%d total=%d\n", clock(), total);
     return 0;
 }
