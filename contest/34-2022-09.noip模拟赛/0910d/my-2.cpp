@@ -192,19 +192,18 @@ int main() {
             printf("-1\n");
         } else if (ans[i].first >= 0) {
             // 输出区间形式
-            if (ans[i].second < INF64) {
-                // if (ans[i].first != ans[i].second) printf("akioi\n");
-                printf("[%lld,%lld]\n", ans[i].first, ans[i].second);
-            } else {
-                printf("[%lld,inf]\n", ans[i].first);
-            }
+            // if (ans[i].second < INF64) {
+            //     printf("[%lld,%lld]\n", ans[i].first, ans[i].second);
+            // } else {
+            //     printf("[%lld,inf]\n", ans[i].first);
+            // }
 
             //输出总和
-            // i64 x = ans[i].first + ans[i].second;
-            // i64 y = ans[i].second - ans[i].first + 1;
-            // (x & 1 ? y : x) >>= 1;
-            // int s = (x % P) * (y % P) % P;
-            // printf("%lld\n", s);
+            i64 x = ans[i].first + ans[i].second;
+            i64 y = ans[i].second - ans[i].first + 1;
+            (x & 1 ? y : x) >>= 1;
+            int s = (x % P) * (y % P) % P;
+            printf("%lld\n", s);
         }
     }
     fprintf(stderr, "clock=%d total=%d\n", clock(), total);

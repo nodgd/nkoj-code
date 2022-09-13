@@ -1,6 +1,6 @@
 # 树上分糖果
 
-文件名 `candy.cpp/.in/.out` ，时间限制 $ 1 $ 秒，空间限制 $ 1\mathrm{GB} $ 。
+文件名 `candy.cpp/.in/.out` ，时间限制 $ 2 $ 秒，空间限制 $ 1\mathrm{GB} $ 。
 
 #### 问题描述
 

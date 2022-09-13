@@ -10,7 +10,7 @@ int dis[MAX_N], state[MAX_N];
 int M, opt[MAX_M];
 vector<int> opx[MAX_M];
 
-void print_op12(int o, vector<int> &x) {
+void op_move(int o, vector<int> &x) {
     int k = x.size();
     if (!k) return;
     for (int y: x) state[y] ^= 1;
@@ -18,7 +18,7 @@ void print_op12(int o, vector<int> &x) {
     opt[++ M] = o;
     opx[M].swap(x);
 }
-void print_op3(int t) {
+void op_wait(int t) {
     if (!cnt) return;
     opt[++ M] = 3;
     opx[M].push_back(t);
@@ -47,14 +47,14 @@ void solve_log2() {
             if ((dis[i] & t) && !state[i]) a.push_back(i);
             if ((~dis[i] & t) && state[i]) b.push_back(i);
         }
-        print_op12(1, a);
-        print_op12(2, b);
-        print_op3(t);
+        op_move(1, a);
+        op_move(2, b);
+        op_wait(t);
     }
     for (int i = 0; i < N; i ++) {
         if (state[i]) b.push_back(i);
     }
-    print_op12(2, b);
+    op_move(2, b);
 }
 void solve_sqrt() {
     vector<int> a[333], b[333];
@@ -65,12 +65,12 @@ void solve_sqrt() {
         b[dis[i] % m].push_back(i);
     }
     for (int i = m - 1; i >= 0; i --) {
-        print_op12(1, a[i]);
-        if (i) print_op3(m);
+        op_move(1, a[i]);
+        if (i) op_wait(m);
     }
     for (int i = 0; i < m; i ++) {
-        if (i) print_op3(1);
-        print_op12(2, b[i]);
+        if (i) op_wait(1);
+        op_move(2, b[i]);
     }
 }
 
@@ -80,10 +80,11 @@ int main() {
         scanf("%d", &x);
         dis[x] = (x - i + N) % N;
     }
-    if (S_ == N * 2) {
-        solve_sqrt();
-    } else {
+    if (M_ == 64) {
         solve_log2();
+    } else {
+        solve_sqrt();
     }
+    print_all();
     return 0;
 }

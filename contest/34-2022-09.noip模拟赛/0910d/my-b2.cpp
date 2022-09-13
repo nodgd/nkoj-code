@@ -122,6 +122,18 @@ int main() {
                     printf("[%lld,%lld]\n", s_min, s_max);
                 }
             }
+            /*
+            if (s_min == 144886705ll) {
+                printf("query: u=%d, y=%lld\n", u, y);
+                printf("base=%lld  K=%d\n", base, K);
+                printf("bv=");
+                for (int j = 0; j <= K; j ++) {
+                    printf("%lld,", bv[j]);
+                }
+                printf("\n");
+                exit(0);
+            }
+            */
         }
     }
     fprintf(stderr, "clock=%d\n", clock());

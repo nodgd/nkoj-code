@@ -116,6 +116,7 @@ int main() {
             int u = Rand() % N + 1;
             int v = Rand() % N + 1;
             int x = Rand() % (X + 1);
+            if (op == 2 && Rand() % 5) x >>= 1; 
             printf("%d %d %d %d\n", op, p[u], p[v], x);
             fflush(stdout);
             tree_modify(root[i], u, v, op == 1 ? x : -x);

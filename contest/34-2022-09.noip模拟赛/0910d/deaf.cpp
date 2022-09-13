@@ -268,6 +268,6 @@ int main() {
 		if(mk[i]) 
 			printf("%d\n", ans[i]);	
 	
-	fprintf(stderr, "clock=%d\n", clock());
+	fprintf(stderr, "clock=%d totp=%d\n", clock(), totp);
 	return 0;
 }
