@@ -1,7 +1,10 @@
+# coding: utf-8
+# 复制到lemon的data目录下使用
 import os
 from multiprocessing import Process, Lock
 
 def trans_one(pth, fn, lock):
+    # 一个单独进程，将一个文件正规化（行末空格、文末换行、\r\n转\n）
     lines = open(pth + '/' + fn, 'r').readlines()
     lock.acquire()
     print(pth + '/' + fn, '::', len(lines), 'lines')
