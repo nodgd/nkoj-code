@@ -2,7 +2,7 @@
 
 using namespace std;
 
-const int MAX_N = 2000 + 5;
+const int MAX_N = 10000 + 5;
 const int P = 1000000007;
 
 int N, a[MAX_N];
@@ -31,6 +31,7 @@ int main() {
         ans = (ans + 1ll * i * (s - t + P)) % P;
         t = s;
     }
+    fprintf(stderr, "ans0=%d\n", ans);
     t = 1;
     for (int j = 1; j <= N; j ++) {
         t = 1ll * t * a[j] % P;

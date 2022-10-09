@@ -2,7 +2,7 @@
 
 using namespace std;
 
-char buf[1 << 20];
+char buf[128 << 20];
 FILE *fin, *fout, *fsco, *frep;
 int full_score;
 
@@ -92,6 +92,7 @@ int main(int argc, char* argv[]) {
             }
         }
         sort(var.begin(), var.end());
+        n = var.size();
         for (int i = 0; i < n; i ++) {
             vis[var[i]] = i + 1;
         }
@@ -104,6 +105,10 @@ int main(int argc, char* argv[]) {
             }
         }
         expr_ans = calcul_expr(root);
+        for (int i = 0; i < 1 << n; i ++) {
+            printf("%d", (int)expr_ans[i]);
+        }
+        printf("\n");
         total = root = 0;
     }
     if (1) {
@@ -138,6 +143,10 @@ int main(int argc, char* argv[]) {
         }
         build_tree(root, 0, len - 1);
         expr_out = calcul_expr(root);
+        for (int i = 0; i < 1 << n; i ++) {
+            printf("%d", (int)expr_out[i]);
+        }
+        printf("\n");
         if (expr_ans != expr_out) {
             judge_exit(0, "wrong answer");
         }

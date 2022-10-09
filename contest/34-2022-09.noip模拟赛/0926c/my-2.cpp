@@ -3,7 +3,7 @@
 using namespace std;
 
 typedef long long i64;
-const int MAX_N = 2000 + 15;
+const int MAX_N = 10000 + 15;
 const int P = 1000000007;
 
 int N;
@@ -39,7 +39,9 @@ int power_sum(int l, int r, int n) {
         w[i] += w[i - 1], w[i] -= w[i] >= P ? P : 0;
     }
 
-    l --, p[0][0] = p[0][1] = 1;
+    l --;
+    printf("l=%d, r=%d, n=%d\n", l, r, n);
+    p[0][0] = p[0][1] = 1;
     for (int i = 1; i <= n + 2; i ++) {
         p[i][0] = 1ll * p[i - 1][0] * (l - i + P) % P;
         p[i][1] = 1ll * p[i - 1][1] * (r - i + P) % P;
@@ -56,6 +58,7 @@ int power_sum(int l, int r, int n) {
         int t2 = 1ll * ifac[i - 1] * ifac[n + 2 - i] % P;
         if (n + 2 - i & 1) t2 = P - t2;
         res = (res + 1ll * w[i] * (t1 - t0 + P) % P * t2) % P;
+        printf("  i=%d, w[i]=%d, t0=%d,t1=%d,t2=%d  res=%d\n", i, w[i], t0, t1, t2, res);
     }
     return res;
 }
@@ -85,12 +88,12 @@ int main() {
         int t2 = 1ll * power_mod(l - 1, n) * l % P;
         int t3 = power_sum(l, r - 1, n);
         suf = 1ll * suf * a[i] % P;
-        // printf("l=%d,r=%d,n=%d,  t1=%d,t2=%d,t3=%d,suf=%d\n", l, r, n, t1, t2, t3, suf);
+        printf("l=%d,r=%d,n=%d,  t1=%d,t2=%d,t3=%d,suf=%d\n", l, r, n, t1, t2, t3, suf);
         t1 -= t2, t1 += t1 < 0 ? P : 0;
         t1 -= t3, t1 += t1 < 0 ? P : 0;
         t1 = 1ll * t1 * power_mod(suf, P - 2) % P;
         ans += t1, ans -= ans >= P ? P : 0;
-        // printf("ans=%d\n", ans);
+        printf("ans=%d\n", ans);
     }
     printf("%d\n", ans);
     return 0;

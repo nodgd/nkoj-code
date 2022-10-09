@@ -21,6 +21,9 @@ if __name__ == '__main__':
     proc = []
     lock = Lock()
     for pth, dirs, files in os.walk('./'):
+        p = pth[2:].replace('\\', '/')
+        if p == '':
+            continue
         for fn in files:
             if fn[-3:] == '.in' or fn[-4:] == '.out'  or fn[-4:] == '.ans':
                 p = Process(target=trans_one, args=(pth, fn, lock))

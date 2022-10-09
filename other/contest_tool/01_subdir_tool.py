@@ -28,7 +28,7 @@ for path,dirs,files in os.walk('./'):
                 if not os.path.exists(dst):
                     shutil.copyfile(src, dst)
             else:
-                os.rmdir(p + '/' + d)
+                shutil.rmtree(p + '/' + d)
     elif l == 2:
         # 选手目录/某目录，将无关的文件和文件夹全部删除。
         g = p.split('/')[-1] + '.cpp'
