@@ -71,6 +71,14 @@ string gen_multi_and(int x) {
     }
     return res_h + res;
 }
+string gen_none() {
+    static char ss[1000] = "(((c$c)$c)$((c$c)$c))";
+    string s = ss;
+    for (int i = 0; i < (int)s.length(); i ++) {
+        if (s[i] == 'c') s[i] = var[0];
+    }
+    return s;
+}
 string gen_whole() {
     string res, res_h;
     for (int x = 0; x < 1 << n; x ++) {
@@ -83,7 +91,11 @@ string gen_whole() {
             res += string("$") + gen_true() + ")$(" + tmp + "$" + gen_true() + "))";
         }
     }
-    return res_h + res;
+    res = res_h + res;
+    if (res.empty()) {
+        res = gen_none();
+    }
+    return res;
 }
 
 int main() {
@@ -118,6 +130,6 @@ int main() {
     expr_out = calcul_expr(root);
     string ans = gen_whole();
     printf("%s\n", ans.c_str());
-    fprintf(stderr, "clock=%d\n", clock());
+    // fprintf(stderr, "clock=%d\n", clock());
     return 0;
 }

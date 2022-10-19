@@ -12,6 +12,28 @@ inline int gcd(int x, int y) {
     for (int t; y; t = x, x = y, y = t % x);
     return x;
 }
+vector<int> get_divisor(int x) {
+    vector<int> d;
+    for (int i = 1; i * i <= x; i ++) {
+        if (x % i == 0) {
+            d.push_back(i);
+            if (i * i < x) {
+                d.push_back(x / i);
+            }
+        }
+    }
+    sort(d.begin(), d.end());
+    return d;
+}
+bool check(int x, int b) {
+    int y = 0;
+    for (int i = 1; i <= N && (!y || y > 1 && y > b); i ++) {
+        if (a[i] % x == b) continue;
+        if (a[i] < b) return 0;
+        y = gcd(y, a[i] - b);
+    }
+    return y > 1 && y > b;
+}
 
 int main() {
     scanf("%d", &N);
@@ -26,33 +48,11 @@ int main() {
         do {
             i2 = Rand() % N + 1;
         } while (i1 == i2);
-        int t = abs(a[i1] - a[i2]);
-        vector<int> d;
-        for (int i = 1; i * i <= t; i ++) {
-            if (t % i == 0) {
-                d.push_back(i);
-                if (i * i < t) d.push_back(t / i);
-            }
-        }
-        for (int i = 0; i < (int)d.size() && ans == 2; i ++) {
-            int x = d[i], bx = a[i1] % x, y = 0, aa = 0;
-            if (x == 1) continue;
-            if (vis.count(make_pair(x, bx))) {
-                continue;
-            }
-            vis.insert(make_pair(x, bx));
-            for (int i = 1; i <= N && y != 1; i ++) {
-                if (a[i] % x != bx) {
-                    if (!aa) aa = a[i];
-                    else y = gcd(y, a[i] - aa);
-                }
-            }
-            if (y > 1 && aa % y == bx ||
-                y == 0 && aa == 0 || 
-                y == 0 && aa == bx || 
-                y == 0 && aa > bx << 1) {
-                printf("x=%d, bx=%d, y=%d aa=%d\n", x, bx, y, aa);
+        vector<int> d = get_divisor(abs(a[i1] - a[i2]));
+        for (int x: d) {
+            if (check(x, a[i1] % x)) {
                 ans = 1;
+                break;
             }
         }
     }
