@@ -44,8 +44,8 @@ struct Tuple {
     Tuple get_inv() const {
         Tuple r;
         r.a = power_mod(a, P - 2);
-        r.b = 1ll * (P - r.a) * r.a * b % P;
-        r.c = 1ll * (P - r.a) * r.a * c % P;
+        r.b = 1ll * (P - r.a) * r.a % P * b % P;
+        r.c = 1ll * (P - r.a) * r.a % P * c % P;
         r.d = (1ll * r.a * d + 1ll * b * r.c + 1ll * c * r.b) % P * (P - r.a) % P;
         return r;
     }
@@ -66,9 +66,11 @@ int main() {
         A[b][a] = A[b][a] - t;
     }
     Ans = Tuple(1, 0, 0, 0);
+    int f = 1;
     for (int i = 1, k; i < N; i ++) {
         for (k = i; A[k][i].a == 0; k ++);
         if (k != i) {
+            f = P - f;
             for (int j = i; j < N; j ++) {
                 swap(A[i][j], A[k][j]);
             }
@@ -84,7 +86,8 @@ int main() {
             }
         }
     }
-    printf("%d\n", Ans.d);
+    f = 1ll * f * Ans.d;
+    printf("%d\n", f);
     fprintf(stderr, "clock=%d\n", clock());
     return 0;
 }
