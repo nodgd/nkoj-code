@@ -64,3 +64,6 @@
 *.egg
 *.egg-info
 */__pycache__/*
+
+## 爬虫爬取结果
+other/cf-tools/*/*.json
