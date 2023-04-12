@@ -65,7 +65,7 @@ int main() {
     sid = 3, pid = 0;
     gen_one(1000, 999);
     gen_one(20000, 19999);
-    gen_one(400000, 39999);
+    gen_one(400000, 399999);
 
     sid = 4, pid = 0;
     gen_one(1000, 1000);
