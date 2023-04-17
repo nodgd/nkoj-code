@@ -469,6 +469,5 @@ int main() {
     gen_one(n, "3I2");
     gen_one(n, "3I3");
 
-
-
+    return 0;
 }
