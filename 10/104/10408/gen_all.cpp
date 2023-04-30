@@ -208,13 +208,13 @@ void gen_line_normal() {
         if (ok) break;
     }
 
-    printf("lu=");
-    for (auto p: lu) printf("(%d,%d) ", p.x, p.y);
-    printf("\n");
-    printf("rd=");
-    for (auto p: rd) printf("(%d,%d) ", p.x, p.y);
-    printf("\n");
-    fflush(stdout);
+    // printf("lu=");
+    // for (auto p: lu) printf("(%d,%d) ", p.x, p.y);
+    // printf("\n");
+    // printf("rd=");
+    // for (auto p: rd) printf("(%d,%d) ", p.x, p.y);
+    // printf("\n");
+    // fflush(stdout);
 
 
     vector<int> num(U, 0);
@@ -242,10 +242,10 @@ void gen_line_normal() {
         num[j] ++;
     }
 
-    printf("num=");
-    for (int n: num) printf("%d,", n);
-    printf("\n");
-    fflush(stdout);
+    // printf("num=");
+    // for (int n: num) printf("%d,", n);
+    // printf("\n");
+    // fflush(stdout);
 
     int nseg = 0;
     for (int i = 0; i < U; i ++) {
@@ -337,8 +337,8 @@ void gen_one(int N_, int Q_, int Ty = 0) {
         fprintf(f, "%d %d\n", qry[i].x, qry[i].y);
     }
     fclose(f);
-    sprintf(fn, "std.exe < data/%d-%02d.in > data/%d-%02d.out", sid, pid, sid, pid);
-    system(fn);
+    // sprintf(fn, "std.exe < data/%d-%02d.in > data/%d-%02d.out", sid, pid, sid, pid);
+    // system(fn);
 }
 
 int main() {
