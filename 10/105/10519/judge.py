@@ -1,0 +1,8 @@
+import os
+
+
+for pth,dirs,files in os.walk('data/'):
+    for f in files:
+        if f[-3:] == '.in':
+            g = f.replace('.in', '.out')
+            os.system('cp data/%s input.txt && cp data/%s output.txt && spj_nkoj.exe' % (f, g))
