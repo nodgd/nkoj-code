@@ -1,0 +1,19 @@
+#include <cstdio>
+#include <random>
+#include <ctime>
+
+using namespace std;
+
+int main() {
+    mt19937 rnd(time(0));
+    typedef unsigned int u32;
+    u32 Q = 1e5;
+    printf("%u\n", Q);
+    for (int i = 1; i <= Q; i ++) {
+        u32 n = rnd() | 1u;
+        if (i == 1) n = 1u;
+        if (i == 2) n = ~0u;
+        printf("%u\n", n);
+    }
+    return 0;
+}
