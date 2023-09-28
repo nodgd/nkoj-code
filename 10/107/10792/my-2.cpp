@@ -32,7 +32,7 @@ int ax[MAX_N], av[MAX_N];
 vector<int> divisor[MAX_N], dver[MAX_N], dall;
 int elast[MAX_N], ey[MAX_N << 1], enext[MAX_N << 1];
 int lg2[MAX_N], dep[MAX_N], dfn[MAX_N][2], dfn_, ver[20][MAX_N << 1];
-int s[MAX_N], s_top, trs[MAX_N], trb[MAX_N], vis[MAX_N];
+int s[MAX_N], s_top, trs[MAX_N], trb[MAX_N], vis[MAX_N], dvis[MAX_N], dvis_;
 i64 f[MAX_N];
 i64 ans, ans_d;
 
@@ -147,17 +147,10 @@ int main() {
             }
         }
 
-        if (dall.size() > V_MAX) {
-            dall.clear();
-            for (int i = 2; i <= V_MAX; i ++) {
-                dall.push_back(i);
-            }
-        } else {
-            sort(dall.begin(), dall.end());
-            int n = unique(dall.begin(), dall.end()) - dall.begin();
-            dall.resize(n);
-        }
+        dvis_ ++;
         for (int d: dall) {
+            if (dvis[d] == dvis_) continue; 
+            dvis[d] = dvis_;
             if (dver[d].empty()) continue;
             int rt = vtree_build(dver[d]);
             vtree_dp(rt);

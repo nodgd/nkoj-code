@@ -96,6 +96,7 @@ int main() {
         f[ans_d] = 0;
         dfs_method(1, 0);
 
+        assert(ans > 0);
         printf("%lld %lld\n", ans, ans_d);
         int n = ans_p.size();
         printf("%d\n", n);

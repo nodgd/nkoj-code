@@ -65,6 +65,9 @@ void gen_one(int N_) {
             }
             sort(dc + 1, dc + 1 + N);
             reverse(dc + 1, dc + 1 + N);
+            // for (int i = 1; i <= 300; i ++) {
+            //     fprintf(stderr, "dc[i]=(%d,%d)\n", dc[i].first, dc[i].second);
+            // }
         }
         int ty_a = Rand() % 3 + 1;
         int ty_b = Rand() % 3 + 1;
@@ -86,7 +89,7 @@ void gen_one(int N_) {
         }
     }
     fclose(f);
-    sprintf(fn, "my-4.exe < data/%d.in > data/%d.out", pid, pid);
+    sprintf(fn, "my-5.exe < data/%d.in > data/%d.out", pid, pid);
     system(fn);
 }
 
