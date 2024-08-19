@@ -2,7 +2,7 @@ import os, shutil, re, json, requests, time
 
 # 关注的学生账号
 user_name_list = [
-    'william555', 'william556', 'MakaPakka',
+    'Dog_King', 'hhhgjyismine', 'MapaKakka',
 ]
 
 # 爬取所有比赛信息，保存到文件
@@ -127,12 +127,25 @@ def init_problem_message():
 
     # 再从problemset里面加载所有题目，其中会漏掉一些standings里面才有的题目，坑的一匹
     print('INIT problem_message: load problems from problemset')
-    problem_statistics = json.load(open('problemset.json', 'r', encoding='utf8'))['result']['problemStatistics']
-    for problem in problem_statistics:
-        update_one_problem(problem)
-    problem_list = json.load(open('problemset.json', 'r', encoding='utf8'))['result']['problems']
-    for problem in problem_list:
-        update_one_problem(problem)
+    # problem_statistics = json.load(open('problemset.json', 'r', encoding='utf8'))['result']['problemStatistics']
+    # for problem in problem_statistics:
+    #     print(problem)
+    #     contest_id = problem['contestId']
+    #     contest_start_time = None
+    #     for contest in contest_list:
+    #         if contest['id'] == contest_id:
+    #             contest_start_time = contest['startTimeSeconds']
+    #             update_one_problem(problem, contest_start_time)
+    #             break
+    # problem_list = json.load(open('problemset.json', 'r', encoding='utf8'))['result']['problems']
+    # for problem in problem_list:
+    #     contest_id = problem['contestId']
+    #     contest_start_time = None
+    #     for contest in contest_list:
+    #         if contest['id'] == contest_id:
+    #             contest_start_time = contest['startTimeSeconds']
+    #             update_one_problem(problem, contest_start_time)
+    #             break
         
     
     for contest in contest_list[::-1]:
@@ -205,6 +218,8 @@ def init_problem_message():
             p_id = problem_to_real[p_id]
             rejected = {'cnt': 0, 'sum': 0}
             hack_result = {'successful': 0, 'unsuccessful': 0}
+            if p_id not in problem_message:
+                continue
             if 'rejected' in problem_message[p_id]:
                 rejected = problem_message[p_id]['rejected']
             if 'hack_result' in problem_message[p_id]:
