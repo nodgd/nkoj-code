@@ -11,13 +11,15 @@ DMY = 'http://oj.daimayuan.top/'
 UOJ = 'https://uoj.ac/'
 QOJ = 'https://qoj.ac/'
 ZHR = 'http://www.zhengruioi.com/'
+NOI = 'https://noi.ac/'
 ACCOUNT = {
-    DMY: ['nodgd', '199707181105'],
+    DMY: ['nodgd', 'nk998244353'],
     UOJ: ['nodgd', '199707181105'],
     QOJ: ['nodgd', '1997)&!*zz/b'],
     ZHR: ['nodgd', '1997)&!*zz/b'],
+    NOI: ['nodgd', '199707181105'],
 }
-DRIVER_PATH = 'D:/下载/chromedriver.exe'
+DRIVER_PATH = ['driver_chrome.exe', 'driver_firefox.exe']
 driver = None
 soup = None
 
@@ -28,21 +30,34 @@ def get_url_main(url: str):
 # 根据url获取一个已解析的html树
 def get_soup(url):
     url_main = get_url_main(url)
+    if url_main == 'http://noi.ac/':
+        url = 'https' + url[4:]
+        url_main = get_url_main(url)
     fn = url_main.split('/')[2] + '-' + url.split('/')[-1] + '.html'
     if os.path.exists(fn):
         soup = BeautifulSoup(open(fn, encoding='utf8').read(), 'html.parser')
     else:
         global driver
-        if os.path.exists(DRIVER_PATH):
-            driver = webdriver.Chrome(service=Service(DRIVER_PATH))
-        else:
-            driver = webdriver.Chrome()
+        if driver is None: 
+            if url_main == NOI:
+                if os.path.exists(DRIVER_PATH[1]):
+                    driver = webdriver.Firefox(service=Service(DRIVER_PATH[1]))
+                else:
+                    driver = webdriver.Firefox()
+            else:
+                if os.path.exists(DRIVER_PATH[0]):
+                    driver = webdriver.Chrome(service=Service(DRIVER_PATH[0]))
+                else:
+                    driver = webdriver.Chrome()
         driver.get(url)
         soup = BeautifulSoup(driver.page_source, 'html.parser')
         obj = soup.find('div', class_='uoj-content')
-        if obj is None or str(obj.text).strip()[:3] in ['403', '404']:
+        if obj is None or \
+            str(obj.text).strip()[:3] in ['403', '404'] or \
+            str(obj.text).strip() == '该比赛不对外开放':
             print('无法打开题面，正在尝试登录账号')
             driver.get(url_main + 'login')
+            time.sleep(0.1)
             if url_main in ACCOUNT.keys():
                 acc = ACCOUNT[url_main]
                 driver.find_element(By.ID, 'input-username').send_keys(acc[0])
@@ -137,7 +152,7 @@ def export_url_to_md(url):
         o = obj.find('h1', class_='text-left')
         page += replace_space(o.text) + '\n'
     else:
-        page += '# ' + obj.text + '\n\n'
+        page += '# ' + replace_space(obj.text) + '\n\n'
     print('正在导出题目markdown:', page.split('\n')[0][2:])
     
     # 时间限制+空间限制
@@ -180,16 +195,16 @@ def export_url_to_md(url):
     fn = url_main.split('/')[2] + '-' + url.split('/')[-1] + '.md'
     open(fn, 'w', encoding='utf8').write(page)
     print('导出完成:', fn)
-    soup = None
-    global driver
-    if driver is not None:
-        driver.quit()
-        driver = None
 
 def main():
     while True:
         print('输入题目页面URL')
         url = input()
+        if url == 'exit' or url == 'quit':
+            global driver
+            if driver is not None:
+                driver.quit()
+            return
         if url[:4] != 'http': 
             print('重新输入题目页面URL')
             continue
