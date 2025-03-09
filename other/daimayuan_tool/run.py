@@ -13,7 +13,8 @@ QOJ = 'https://qoj.ac/'
 ZHR = 'http://www.zhengruioi.com/'
 NOI = 'https://noi.ac/'
 ACCOUNT = {
-    DMY: ['nodgd', 'nk998244353'],
+    # DMY: ['nodgd', 'nk998244353'],
+    DMY: ['free4all', '998244353'],
     UOJ: ['nodgd', '199707181105'],
     QOJ: ['nodgd', '1997)&!*zz/b'],
     ZHR: ['nodgd', '1997)&!*zz/b'],
