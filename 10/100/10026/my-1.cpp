@@ -130,7 +130,7 @@ void conq_solve(int u, int n) {
     dfs_init(u, 0, 0);
     conq_solve_one(u, 0, 0, 1);
     for (int j = elast[u], v; j; j = enext[j]) {
-        if (!vis[v = ey[j]]) {
+        if (!vis[v = ey[j]] && et[j >> 1].size()) {
             conq_solve_one(v, u, j, -1);
         }
     }

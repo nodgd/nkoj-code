@@ -2,23 +2,11 @@
 
 using namespace std;
 
-mt19937 Rand;
+mt19937 Rand((random_device())());
 
 int main() {
-    if (1) {
-        int x = 0;
-        FILE *f = fopen("gen.in", "r");
-        if (f) {
-            fscanf(f, "%d", &x);
-            fclose(f);
-        }
-        f = fopen("gen.in", "w");
-        fprintf(f, "%d\n", x + 1);
-        fclose(f);
-        Rand.seed(x);
-    }
-    int N = 3;
-    int Q = 4;
+    int N = 10;
+    int Q = 10;
     printf("%d %d\n", N, Q);
     for (int i = 2; i <= N; i ++) {
         int j = i - 1;
